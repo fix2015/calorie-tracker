@@ -7,6 +7,7 @@
  * from RevenueCat's REST API and store the `pro` entitlement's expiry in users.pro_until.
  * The webhook body is never trusted for the expiry itself, only for which user to refresh.
  */
+const { notifyAdmin, revenueCatMessage } = require('../services/telegram');
 const { Router } = require('express');
 const prisma = require('../utils/prisma');
 const { authenticate } = require('../middleware/auth');
@@ -67,8 +68,10 @@ router.post('/revenuecat-webhook', async (req, res, next) => {
     // TRANSFER moves purchases between ids; refresh everyone involved.
     const ids = new Set([event.app_user_id, event.original_app_user_id, ...(event.aliases || []), ...(event.transferred_from || []), ...(event.transferred_to || [])]
       .filter((id) => typeof id === 'string' && !id.startsWith('$RCAnonymousID')));
-    const users = await prisma.user.findMany({ where: { id: { in: [...ids] } }, select: { id: true } });
+    const users = await prisma.user.findMany({ where: { id: { in: [...ids] } }, select: { id: true, email: true } });
     for (const u of users) await refreshPro(u.id);
+    const line = revenueCatMessage(event, users[0] && users[0].email);
+    if (line) notifyAdmin(line);
     res.json({ ok: true, refreshed: users.length });
   } catch (err) {
     next(err);

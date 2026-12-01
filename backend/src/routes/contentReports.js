@@ -1,6 +1,7 @@
 // POST /api/reports — user-submitted content reports (meals, comments, users, messages).
 // Mounted on /api/reports alongside the nutrition reports router (which only uses GET
 // sub-paths and POST /backfill-stats), so POST / is free.
+const { notifyAdmin } = require('../services/telegram');
 const { Router } = require('express');
 const { z } = require('zod');
 const prisma = require('../utils/prisma');
@@ -83,6 +84,8 @@ router.post('/', authenticate, async (req, res, next) => {
       if (err.code === 'P2002') return res.status(409).json({ error: 'You have already reported this' });
       throw err;
     }
+    // Apple requires reports to be acted on within 24 hours.
+    notifyAdmin(`🚩 Content report: ${data.targetType} ${data.targetId}, reason ${data.reason}${data.note ? ` — "${data.note.slice(0, 200)}"` : ''}`);
 
     // Reporting a conversation also blocks the other person for the reporter.
     // toggleBlock is a toggle, so only call it when not already blocked.

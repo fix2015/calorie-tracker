@@ -47,6 +47,11 @@ app.use('/api/billing', billingRoutes);
 app.use(errorHandler);
 
 if (process.env.NODE_ENV !== 'test') {
+  const { notifyError } = require('./services/telegram');
+  process.on('unhandledRejection', (err) => {
+    console.error('[unhandledRejection]', err);
+    notifyError('Unhandled promise rejection', err);
+  });
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });

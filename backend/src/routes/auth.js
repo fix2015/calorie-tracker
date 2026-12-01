@@ -1,3 +1,4 @@
+const { notifyAdmin } = require('../services/telegram');
 const express = require('express');
 const { Router } = express;
 const bcrypt = require('bcrypt');
@@ -77,6 +78,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
       },
       select: { id: true, email: true, name: true, dailyCalorieTarget: true },
     });
+    notifyAdmin(`🎉 New sign-up: ${user.email} (email)`);
 
     const tokens = await createTokens(user.id);
     res.status(201).json({ user, ...tokens });
@@ -263,6 +265,7 @@ router.post('/social', authLimiter, async (req, res, next) => {
       throw err;
     }
     const { user, identityId, isNewUser } = resolved;
+    if (isNewUser) notifyAdmin(`🎉 New sign-up: ${user.email} (${provider === 'apple' ? 'Apple' : 'Google'})`);
     // An existing account that ticked the agreement (Register screen) records it too
     if (!isNewUser && acceptedTerms === true && needsTermsAcceptance(user.termsAcceptedAt)) {
       await prisma.user.update({ where: { id: user.id }, data: { termsAcceptedAt: new Date() } });
