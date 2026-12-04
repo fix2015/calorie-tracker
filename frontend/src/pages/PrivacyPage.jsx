@@ -21,7 +21,7 @@ export default function PrivacyPage({ onClose }) {
           <p>
             Calorize is run by {COMPANY.name}, the data controller for your personal data: a company
             registered in England and Wales, company number {COMPANY.number}, registered office{' '}
-            {COMPANY.address}. Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+            {COMPANY.address}. ICO registration number {COMPANY.ico}. Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
           </p>
         </section>
 
