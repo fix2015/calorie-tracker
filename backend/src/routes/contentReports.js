@@ -85,7 +85,8 @@ router.post('/', authenticate, async (req, res, next) => {
       throw err;
     }
     // Apple requires reports to be acted on within 24 hours.
-    notifyAdmin(`🚩 Content report: ${data.targetType} ${data.targetId}, reason ${data.reason}${data.note ? ` — "${data.note.slice(0, 200)}"` : ''}`);
+    // No note text or message content in the alert: details are in the admin panel
+    notifyAdmin(`🚩 Content report: ${data.targetType} ${data.targetId}, reason ${data.reason}${data.note ? ' (with note)' : ''}`);
 
     // Reporting a conversation also blocks the other person for the reporter.
     // toggleBlock is a toggle, so only call it when not already blocked.

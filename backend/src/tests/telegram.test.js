@@ -1,6 +1,6 @@
 const { test, beforeEach, afterEach, mock } = require('node:test');
 const assert = require('node:assert');
-const { notifyAdmin, notifyError, revenueCatMessage, resetTelegramDedupe } = require('../services/telegram');
+const { notifyAdmin, notifyError, revenueCatMessage, maskEmail, resetTelegramDedupe } = require('../services/telegram');
 
 const realFetch = global.fetch;
 beforeEach(() => {
@@ -40,8 +40,15 @@ test('never throws when Telegram is down', async () => {
 test('RevenueCat events become one readable line', () => {
   assert.strictEqual(
     revenueCatMessage({ type: 'INITIAL_PURCHASE', product_id: 'calorize.pro.monthly', price_in_purchased_currency: 4.99, currency: 'GBP', store: 'APP_STORE', environment: 'PRODUCTION' }, 'a@b.c'),
-    '💷 New Pro subscription: calorize.pro.monthly 4.99 GBP · APP_STORE · a@b.c',
+    '💷 New Pro subscription: calorize.pro.monthly 4.99 GBP · APP_STORE · a***@b.c',
   );
   assert.match(revenueCatMessage({ type: 'INITIAL_PURCHASE', product_id: 'p', period_type: 'TRIAL', environment: 'SANDBOX' }), /\(trial\).*SANDBOX/);
   assert.strictEqual(revenueCatMessage({ type: 'TEST' }), null);
+});
+
+test('maskEmail keeps the first letter and the domain only', () => {
+  assert.strictEqual(maskEmail('john.doe@gmail.com'), 'j***@gmail.com');
+  assert.strictEqual(maskEmail('abc123@privaterelay.appleid.com'), '***@privaterelay.appleid.com');
+  assert.strictEqual(maskEmail(null), '');
+  assert.strictEqual(maskEmail('not-an-email'), '');
 });

@@ -32,6 +32,16 @@ async function notifyAdmin(text, opts = {}) {
   }
 }
 
+/** j***@gmail.com: enough to recognise a sign-up, not enough to identify the person from the chat. */
+function maskEmail(email) {
+  if (typeof email !== 'string' || !email.includes('@')) return '';
+  const at = email.lastIndexOf('@');
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  if (/privaterelay\.appleid\.com$/i.test(domain)) return `***@${domain}`;
+  return `${local.slice(0, 1)}***@${domain}`;
+}
+
 /** An error alert: the same place + error type is sent once per 10 minutes. */
 function notifyError(where, err) {
   const e = err instanceof Error ? err : new Error(String(err));
@@ -59,11 +69,11 @@ function revenueCatMessage(event, email) {
   const trial = event.period_type === 'TRIAL' ? ' (trial)' : '';
   const sandbox = event.environment === 'SANDBOX' ? ' · SANDBOX' : '';
   const store = event.store ? ` · ${event.store}` : '';
-  return `${title}: ${event.product_id || ''}${price}${trial}${store}${sandbox}${email ? ` · ${email}` : ''}`;
+  return `${title}: ${event.product_id || ''}${price}${trial}${store}${sandbox}${email ? ` · ${maskEmail(email)}` : ''}`;
 }
 
 function resetTelegramDedupe() {
   lastSent.clear();
 }
 
-module.exports = { notifyAdmin, notifyError, revenueCatMessage, resetTelegramDedupe };
+module.exports = { notifyAdmin, notifyError, revenueCatMessage, maskEmail, resetTelegramDedupe };

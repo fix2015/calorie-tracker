@@ -6,7 +6,7 @@ const { authenticate } = require('../middleware/auth');
 const { upload, uploadAudio } = require('../middleware/upload');
 const { manualMealSchema } = require('../utils/validation');
 const { analyzePhoto, analyzeVoiceText, transcribeAudio } = require('../services/vision');
-const { uploadImage } = require('../services/s3');
+const { uploadImage, deleteStoredFile } = require('../services/s3');
 const { refreshDailyStat } = require('../utils/dailyStats');
 const aiQuota = require('../utils/aiQuota');
 
@@ -378,6 +378,7 @@ router.post('/:id/photo', authenticate, upload.single('photo'), async (req, res,
       where: { id: req.params.id },
       data: { photoUrl },
     });
+    if (meal.photoUrl && meal.photoUrl !== photoUrl) deleteStoredFile(meal.photoUrl);
     res.json(updated);
   } catch (err) {
     next(err);
@@ -425,6 +426,7 @@ router.delete('/:id', authenticate, async (req, res, next) => {
     if (!meal) return res.status(404).json({ error: 'Meal not found' });
 
     await prisma.meal.delete({ where: { id: req.params.id } });
+    if (meal.photoUrl) await deleteStoredFile(meal.photoUrl);
     refreshDailyStat(req.userId, meal.consumedAt).catch(() => {});
     res.json({ message: 'Meal deleted' });
   } catch (err) {

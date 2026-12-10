@@ -97,6 +97,11 @@ export default function TermsPage({ onClose }) {
             <li>Refunds are handled by Apple or Google under their own policies.</li>
             <li>Daily AI limits keep the service affordable for everyone and may change; we will tell you in the app before a change reduces what your plan includes.</li>
           </ul>
+          <p>
+            If you downloaded Calorize from the App Store, Apple's Standard EULA
+            (<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener noreferrer">https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</a>)
+            also applies.
+          </p>
         </section>
 
         <section>

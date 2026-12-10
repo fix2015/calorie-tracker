@@ -106,6 +106,11 @@ router.post('/:id/view', authenticate, async (req, res, next) => {
 // DELETE /:id — delete own story
 router.delete('/:id', authenticate, async (req, res, next) => {
   try {
+    // Only the owner may delete a story (service-video deletes the video + thumbnail from S3)
+    const own = await ms.getUserStories(req.userId);
+    if (own && !(own.stories || []).some(s => s.id === req.params.id)) {
+      return res.status(404).json({ error: 'Story not found' });
+    }
     const svc = await ms.deleteStory(req.params.id);
     res.json(svc || { deleted: true });
   } catch (err) {

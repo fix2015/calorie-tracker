@@ -375,6 +375,10 @@ async function deleteStory(storyId) {
   return serviceCall('video', `/stories/${storyId}`, { method: 'DELETE' });
 }
 
+async function deleteUserNotifications(userId) {
+  return serviceCall('notification', `/user/${userId}`, { method: 'DELETE' });
+}
+
 async function getStoryViewers(storyId) {
   return serviceCall('video', `/stories/${storyId}/viewers`);
 }
@@ -417,4 +421,5 @@ module.exports = {
   markStoryViewed,
   deleteStory,
   getStoryViewers,
+  deleteUserNotifications,
 };
