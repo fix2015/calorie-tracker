@@ -49,7 +49,8 @@ export function calcMacroTargets(user) {
     fatPct = 0.28;
   }
 
-  const proteinG = Math.round(refWeight * proteinPerKg);
+  // Capped at 40% of calories, so a low target never leaves negative carbs
+  const proteinG = Math.round(Math.min(refWeight * proteinPerKg, (calories * 0.4) / 4));
   const fatG = Math.round((calories * fatPct) / 9);
   const carbsG = Math.round((calories - proteinG * 4 - fatG * 9) / 4);
 

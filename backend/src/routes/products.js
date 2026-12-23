@@ -1,6 +1,8 @@
 const express = require('express');
 const { optionalAuth } = require('../middleware/auth');
 
+const OFF_USER_AGENT = 'Calorize/1.1 (https://calories.probooking.app)';
+
 const router = express.Router();
 
 router.get('/search', optionalAuth, async (req, res, next) => {
@@ -27,11 +29,22 @@ router.get('/search', optionalAuth, async (req, res, next) => {
       'nutriscore_grade', 'categories_tags',
     ].join(','));
 
-    const response = await fetch(url.toString());
-    if (!response.ok) {
-      return res.json({ products: [], total: 0, page, pageSize });
+    // Open Food Facts asks for an app User-Agent and sometimes fails a request; try twice before giving up.
+    let data = null;
+    for (let attempt = 0; attempt < 2 && !data; attempt++) {
+      try {
+        const response = await fetch(url.toString(), {
+          headers: { 'User-Agent': OFF_USER_AGENT },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (response.ok) data = await response.json();
+      } catch {
+        // timeout or network error: retry once
+      }
     }
-    const data = await response.json();
+    if (!data) {
+      return res.status(502).json({ error: 'Product search is unavailable right now. Please try again.', products: [], total: 0, page, pageSize });
+    }
 
     const products = (data.products || [])
       .filter(p => p.product_name || p.product_name_en)

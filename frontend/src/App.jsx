@@ -13,13 +13,16 @@ import OfflineSync from './components/OfflineSync';
 import ChunkErrorBoundary from './components/ChunkErrorBoundary';
 import { DeepLinkListener, AppDownloadPrompt } from './components/AppLinks';
 import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import FeedPage from './pages/FeedPage';
 
 // Route-level code splitting: heavy or rarely-first pages load on demand
 // (Reports pulls in recharts, Scan pulls in quagga2).
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const ScanPage = lazy(() => import('./pages/ScanPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const ExplorePage = lazy(() => import('./pages/ExplorePage'));
@@ -74,7 +77,8 @@ function ProtectedLayout() {
   }
 
   if (!user) {
-    return <Navigate to="/explore" replace />;
+    if (location.pathname === '/') return <Suspense fallback={pageSpinner}><LandingPage /></Suspense>;
+    return <Navigate to="/login" replace />;
   }
 
   const pathBase = '/' + (location.pathname.split('/')[1] || '');
@@ -152,6 +156,9 @@ function App() {
             <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
             <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
 
+            <Route path="/forgot-password" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+
             <Route element={<ProtectedLayout />}>
               <Route path="/" element={<FeedPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
@@ -170,7 +177,7 @@ function App() {
             <Route path="/u/:username" element={<PublicProfilePage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="*" element={<Navigate to="/explore" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </Suspense>
           </ChunkErrorBoundary>

@@ -1,7 +1,7 @@
 import XCTest
 
 /// App Review walkthrough for Calorize, recorded by Xcode's automatic screen recording (see ReviewRecording.xctestplan).
-/// Flow: home screen → launch → register (4-step wizard) → dashboard → log out → demo login → dashboard → scan a photo
+/// Flow: home screen → launch → register (calorie plan, then account) → dashboard → log out → demo login → dashboard → scan a photo
 ///       from the library → analyze → save → reports → feed → open post → author profile → Block → log out
 ///       → log into the new account → Delete Account → login screen.
 /// (The app has no "Report post" feature yet, so that step is not shown.)
@@ -114,7 +114,7 @@ final class ReviewRecordingTests: XCTestCase {
         return false
     }
     func openTab(_ name: String) { tapIfExists(button(name), 5); pause() }
-    /// Logged out, the app shows the public Discover page; its "Log In" button leads to the login form.
+    /// Logged out, the app shows the landing page (or public Discover); its "Log In" button leads to the login form.
     func showLoginForm() {
         if waitAny([loginScreen, button("Log In")]) == 1 { button("Log In").tap(); pause() }
     }
@@ -143,14 +143,20 @@ final class ReviewRecordingTests: XCTestCase {
     }
     /// The Profile page is long (reminders, sign-in methods): keep scrolling until `e` is on screen.
     @discardableResult func scrollTo(_ e: XCUIElement, maxSwipes: Int = 8) -> XCUIElement {
+        // Web-view elements report isHittable even when scrolled off screen, so compare frames: the element must
+        // sit above the bottom tab bar (~100pt) before we tap it.
+        let visibleBottom = app.windows.firstMatch.frame.maxY - 110
         var n = 0
-        while e.exists && !e.isHittable && n < maxSwipes { app.swipeUp(); pause(0.5); n += 1 }
+        while e.exists && (e.frame.maxY > visibleBottom || e.frame.minY < 60) && n < maxSwipes {
+            if e.frame.maxY > visibleBottom { app.swipeUp() } else { app.swipeDown() }
+            pause(0.6); n += 1
+        }
         return e
     }
     func logout() {
         openSettings()
         tapIfExists(scrollTo(button("Logout")), 5)
-        expect(button("Log In"), "public Discover page after logout"); pause(2)
+        expect(button("Log In"), "landing page after logout"); pause(2)
     }
 
     // MARK: - the walkthrough
@@ -177,34 +183,27 @@ final class ReviewRecordingTests: XCTestCase {
         showLoginForm()
         checkpoint("launched")
 
-        // 1. Registration (4-step wizard).
+        // 1. Registration: the calorie plan first (sliders, each with a number field), then the account.
         tapIfExists(button("Sign up"), 5); pause()
-        if expect(app.webViews.secureTextFields.firstMatch, "registration step 1") {
-            let f = app.webViews.textFields
+        let f = app.webViews.textFields
+        if expect(f.element(boundBy: 3), "registration step 1: calorie plan") {
+            // age / height / weight / target weight start with example values: type() clears and retypes them
+            for (i, value) in ["32", "178", "82", "76"].enumerated() { type(f.element(boundBy: i), value); dismissKeyboard() }
+            checkpoint("register plan")
+            tapIfExists(scrollTo(button("Next")))
+        }
+        if expect(app.webViews.secureTextFields.firstMatch, "registration step 2: account") {
             type(f.element(boundBy: 0), "Review Tester")
             type(f.element(boundBy: 1), newEmail)
             type(app.webViews.secureTextFields.firstMatch, newPass)
             dismissKeyboard()
-            checkpoint("register step 1")
-            tapIfExists(button("Next"))                 // → age / gender / height / weight
-            if expect(f.element(boundBy: 2), "registration step 2 fields") {
-                type(f.element(boundBy: 0), "32")
-                type(f.element(boundBy: 1), "178")
-                type(f.element(boundBy: 2), "82")
-                dismissKeyboard()
-            }
-            checkpoint("register step 2")
-            tapIfExists(button("Next"))                 // → goal (Lose weight) + target weight + activity
-            if expect(f.firstMatch, "registration step 3 target weight") { type(f.firstMatch, "76"); dismissKeyboard() }
-            checkpoint("register step 3")
-            tapIfExists(button("Next"))                 // → summary
-            checkpoint("register step 4")
-            // Terms / Privacy agreement checkbox (required since 2026-10-10; Start Tracking is disabled until ticked)
+            // Terms / Privacy agreement checkbox (required)
             let agree = app.webViews.switches.firstMatch
             if agree.waitForExistence(timeout: 3) { agree.tap() }
             else { tapIfExists(app.webViews.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'I agree'")).firstMatch) }
             pause()
-            tapIfExists(button("Start Tracking"), 5)
+            checkpoint("register account")
+            tapIfExists(scrollTo(button("Create free account")), 5)
         }
 
         // 2. First look at the new account: feed, then the Stats dashboard; log out.
@@ -242,7 +241,9 @@ final class ReviewRecordingTests: XCTestCase {
             tapIfExists(button("AI Nutrition Analysis", contains: true), 8)   // "✨ AI Nutrition Analysis"
         }
         if app.webViews.staticTexts["Update Your Weight"].waitForExistence(timeout: 4) {   // asked when the weight is stale
-            type(app.webViews.textFields.firstMatch, "78"); dismissKeyboard()
+            // the dialog renders after the scan page's own "Additional info" field, so use the last text field
+            let fields = app.webViews.textFields
+            type(fields.element(boundBy: max(0, fields.count - 1)), "78"); dismissKeyboard()
             tapIfExists(button("Submit"), 3)
         }
         // AI result: the meal is created with the scan; "Done ✓" confirms it (or "Save Changes" on low confidence)

@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../services/AuthContext';
 import { users } from '../services/api';
 import { useTranslation } from '../i18n';
 import GoalFields from './GoalFields';
+import { clearPlan, readPlan } from '../services/plan';
 
 const STEPS = 2;
 
@@ -13,7 +15,10 @@ const STEPS = 2;
 function FinishProfile() {
   const { t } = useTranslation();
   const { user, refreshUser, logout } = useAuth();
-  const [step, setStep] = useState(0);
+  const navigate = useNavigate();
+  // Filled in from the calorie calculator when the sign-up started there: one tap left
+  const [plan] = useState(readPlan);
+  const [step, setStep] = useState(plan ? 1 : 0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
@@ -25,6 +30,7 @@ function FinishProfile() {
     activityLevel: 'moderate',
     goal: 'lose',
     targetWeightKg: '',
+    ...plan,
   });
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
@@ -57,7 +63,9 @@ function FinishProfile() {
         activityLevel: form.activityLevel,
         goal: form.goal,
       });
+      clearPlan();
       await refreshUser();
+      navigate('/scan');
     } catch (err) {
       setError(err.message || t('register.failed'));
       setSaving(false);

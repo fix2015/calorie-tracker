@@ -72,13 +72,10 @@
   },
   "register": {
     "createAccount": "Konto erstellen",
-    "subtitle": "Richte dein Profil ein, um mit dem Tracking zu beginnen",
-    "addPhoto": "Foto hinzufügen (optional)",
     "yourName": "Dein Name",
     "minChars": "Mindestens 8 Zeichen",
     "allFieldsRequired": "Alle Felder sind erforderlich",
     "passwordMin": "Das Passwort muss mindestens 8 Zeichen lang sein",
-    "selectGoal": "Bitte wähle ein Ziel",
     "enterTargetWeight": "Bitte gib dein Zielgewicht ein",
     "whatsYourGoal": "Was ist dein Ziel?",
     "targetWeight": "Zielgewicht (kg)",
@@ -86,18 +83,16 @@
     "yourGoalWeight": "Dein Zielgewicht",
     "kgToLose": "{0} kg abzunehmen",
     "kgToGain": "{0} kg zuzunehmen",
-    "calorieTargetWillBe": "Dein tägliches Kalorienziel wird",
-    "calculatedBasedOnProfile": "basierend auf deinem Profil berechnet.",
-    "current": "Aktuell:",
-    "target": "Ziel:",
-    "activity": "Aktivität:",
-    "goal": "Ziel:",
-    "weighInNote": "Wir werden dich regelmäßig bitten, dich zu wiegen, um deine Kalorien auf Kurs zu halten.",
     "creating": "Erstellen...",
     "startTracking": "Tracking starten",
     "alreadyHaveAccount": "Bereits ein Konto?",
     "signIn": "Anmelden",
-    "failed": "Registrierung fehlgeschlagen"
+    "failed": "Registrierung fehlgeschlagen",
+    "accountTitle": "Erstelle dein kostenloses Konto",
+    "changePlan": "Ändern",
+    "createFree": "Kostenloses Konto erstellen",
+    "showPassword": "Zeigen",
+    "hidePassword": "Verbergen"
   },
   "auth": {
     "continueWithApple": "Weiter mit Apple",
@@ -140,7 +135,7 @@
     "goal": "Ziel",
     "activityLevel": "Aktivitätsniveau",
     "publicProfile": "Öffentliches Profil",
-    "shareMealsPublicly": "Mahlzeiten öffentlich teilen",
+    "shareMealsPublicly": "Andere sehen dein Profil und deine Mahlzeiten, auch frühere",
     "followersOnly": "Nur Follower",
     "onlyFollowersCanSee": "Nur Follower können deine Mahlzeiten sehen",
     "username": "Benutzername",
@@ -215,7 +210,10 @@
     "aiAnalysis": "KI-Analyse",
     "analyzingNutrition": "Ernährung wird analysiert...",
     "ai": "KI",
-    "editGoal": "Ziel bearbeiten"
+    "editGoal": "Ziel bearbeiten",
+    "streak": "Tage in Folge",
+    "streakDone": "Heute schon eingetragen",
+    "streakKeep": "Trage heute eine Mahlzeit ein, um dranzubleiben"
   },
   "scan": {
     "chooseDifferentPhoto": "Anderes Foto wählen",
@@ -359,7 +357,9 @@
     "followToSee": "Folge, um die Mahlzeiten zu sehen",
     "noMealsYet": "Noch keine Mahlzeiten",
     "meal": "Mahlzeit",
-    "meals": "Mahlzeiten"
+    "meals": "Mahlzeiten",
+    "onlyYou": "Nur du siehst dieses Profil.",
+    "changePrivacy": "Ändern"
   },
   "addMeal": {
     "title": "Mahlzeit hinzufügen",
@@ -426,6 +426,8 @@
     "placeholder": "Produkt suchen...",
     "noResults": "Keine Produkte gefunden",
     "tryDifferent": "Versuchen Sie einen anderen Suchbegriff",
+    "unavailable": "Die Suche ist gerade nicht verfügbar",
+    "tryAgain": "Bitte versuche es gleich noch einmal",
     "per100g": "Pro 100g",
     "perServing": "Pro Portion",
     "fiber": "Ballaststoffe",
@@ -477,9 +479,7 @@
     "scanStep3": "Passe die Portionen bei Bedarf mit + / − an und tippe auf Fertig",
     "scanNote": "Die Schätzungen sind ungefähr und keine medizinische Beratung.",
     "goalTitle": "Lege dein Ziel fest",
-    "goalBody": "Damit berechnen wir dein tägliches Kalorienziel. Du kannst es jederzeit im Profil ändern.",
-    "start": "Los geht's",
-    "saveFailed": "Ziel konnte nicht gespeichert werden. Bitte versuche es erneut."
+    "firstScan": "Erste Mahlzeit scannen"
   },
   "reminders": {
     "title": "Erinnerungen",
@@ -532,7 +532,8 @@
     "reason": {
       "photoScans": "Du hast den kostenlosen Foto-Scan für heute schon genutzt.",
       "voiceSeconds": "Spracheingabe ist Teil von Calorize Pro.",
-      "analyses": "Du hast die kostenlose KI-Analyse für heute schon genutzt."
+      "analyses": "Du hast die kostenlose KI-Analyse für heute schon genutzt.",
+      "mealIdeas": "Essensideen sind Teil von Calorize Pro."
     },
     "benefitScans": "{0} Foto-Scans pro Tag",
     "benefitVoice": "Mahlzeiten per Sprache erfassen",
@@ -564,6 +565,112 @@
     "profileUpgrade": "Upgrade",
     "profileActiveUntil": "Aktiv bis {0}",
     "profileManage": "Abo verwalten",
-    "profileFree": "Kostenloser Plan: {0} Foto-Scan pro Tag"
+    "profileFree": "Kostenloser Plan: {0} Foto-Scan pro Tag",
+    "benefitIdeas": "Essensideen für deine restlichen Kalorien (zählen zu den Analysen)"
+  },
+  "landing": {
+    "heroTitle": "Teller fotografieren. Kalorien sehen.",
+    "heroBody": "Mach ein Foto, und Calorize zeigt jedes Lebensmittel mit Gramm, Kalorien und Makros. Passe bei Bedarf die Portion an, und die Mahlzeit ist eingetragen.",
+    "ctaPlan": "Meine Kalorien berechnen",
+    "ctaNote": "Kostenlos starten, ohne Karte.",
+    "demoScanning": "Lebensmittel werden gesucht…",
+    "demoShare": "{0} % eines Tages mit 2.000 kcal",
+    "demoPick": "Mahlzeit zum Scannen wählen",
+    "demoNote": "Beispiel mit ungefähren Werten.",
+    "meal": {
+      "salmon": "Lachs mit Reis",
+      "porridge": "Porridge",
+      "pizza": "Pizza und Salat"
+    },
+    "food": {
+      "salmonFillet": "Lachs",
+      "avocado": "Avocado",
+      "rice": "Reis",
+      "tomatoes": "Tomaten",
+      "banana": "Banane",
+      "peanutButter": "Erdnussbutter",
+      "oats": "Porridge",
+      "blueberries": "Heidelbeeren",
+      "pizzaSlices": "Pizza, 2 Stücke",
+      "olives": "Oliven",
+      "salad": "Salat"
+    },
+    "planTitle": "Wie viel solltest du am Tag essen?",
+    "planBody": "Bewege die Regler, und die Zahl ändert sich sofort.",
+    "planResult": "Dein Tagesziel",
+    "planWeeks": "Etwa {0} Wochen bis {1} kg",
+    "planSave": "Meinen Plan speichern",
+    "planSaveNote": "Erstelle ein kostenloses Konto und starte mit diesem Ziel.",
+    "planDisclaimer": "Schätzung nach der Mifflin-St.-Jeor-Formel, keine medizinische Beratung.",
+    "height": "Größe",
+    "weight": "Gewicht",
+    "targetWeight": "Zielgewicht",
+    "waysTitle": "Vier Wege, eine Mahlzeit einzutragen",
+    "way": {
+      "photo": {
+        "title": "Mach ein Foto",
+        "body": "Jedes Lebensmittel bekommt eine Zeile mit Gramm und Kalorien. Mit + oder − passt du die Portion an."
+      },
+      "barcode": {
+        "title": "Scanne einen Barcode",
+        "body": "Verpackte Lebensmittel werden mit den Angaben vom Etikett ausgefüllt."
+      },
+      "search": {
+        "title": "Suchen oder eintippen",
+        "body": "Finde ein Produkt oder gib die Werte selbst ein."
+      },
+      "voice": {
+        "title": "Sag es",
+        "body": "„Zwei Eier und Toast“ reicht. In Calorize Pro enthalten."
+      }
+    },
+    "mealsTitle": "Mahlzeiten auf Calorize",
+    "mealsBody": "Du brauchst eine Idee fürs Abendessen?",
+    "mealsLink": "Alle Mahlzeiten ansehen",
+    "faqTitle": "Bevor du startest",
+    "faq": {
+      "free": {
+        "q": "Ist es kostenlos?",
+        "a": "Ja. Du kannst jeden Tag ein Foto scannen und Mahlzeiten per Barcode, Suche oder von Hand eintragen, ohne zu zahlen. Calorize Pro bietet mehr Scans pro Tag, Spracheingabe und Essensideen."
+      },
+      "accuracy": {
+        "q": "Wie genau ist ein Foto?",
+        "a": "Es ist eine Schätzung. Soßen, Öl und versteckte Zutaten sind am schwersten zu erkennen. Prüfe also die Liste und korrigiere, was nicht stimmt. Bei verpackten Lebensmitteln ist der Barcode genauer."
+      },
+      "app": {
+        "q": "Muss ich eine App installieren?",
+        "a": "Nein, Calorize läuft im Browser. Es gibt auch eine iPhone-App, und ein Konto gilt für beides."
+      },
+      "privacy": {
+        "q": "Wer kann meine Mahlzeiten sehen?",
+        "a": "Nur du. Neue Profile sind privat. Wenn du teilen möchtest, schalte im Profil das öffentliche Profil ein, für alle oder nur für Follower. Gewicht und Kalorienziel werden nie angezeigt."
+      }
+    },
+    "iphoneApp": "iPhone-App",
+    "support": "Support",
+    "language": "Sprache"
+  },
+  "mealIdeas": {
+    "button": "Was kann ich noch essen?",
+    "loading": "Passende Mahlzeiten werden gesucht…",
+    "full": "Du hast dein Ziel für heute erreicht, für eine weitere Mahlzeit ist kein Platz.",
+    "log": "Eintragen"
+  },
+  "reset": {
+    "forgot": "Passwort vergessen?",
+    "title": "Passwort zurücksetzen",
+    "body": "Gib deine E-Mail ein, und wir schicken dir einen Link für ein neues Passwort.",
+    "send": "Link senden",
+    "sentTitle": "Prüfe deine E-Mails",
+    "sentBody": "Wenn {0} ein Calorize-Konto hat, ist der Link unterwegs. Er gilt 1 Stunde. Sieh auch im Spam-Ordner nach.",
+    "unavailable": "Wir können gerade keine E-Mails senden. Schreib uns, wir helfen dir:",
+    "failed": "Etwas ist schiefgelaufen. Prüfe die Verbindung und versuche es erneut.",
+    "backToLogin": "Zurück zur Anmeldung",
+    "newTitle": "Neues Passwort wählen",
+    "newBody": "Du wirst hier angemeldet und auf anderen Geräten abgemeldet.",
+    "save": "Passwort speichern",
+    "invalidTitle": "Dieser Link funktioniert nicht mehr",
+    "invalidBody": "Links funktionieren einmal und laufen nach 1 Stunde ab.",
+    "newLink": "Neuen Link senden"
   }
 }

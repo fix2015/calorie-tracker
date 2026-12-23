@@ -23,6 +23,36 @@ export function clearTokens() {
   localStorage.removeItem('refreshToken');
 }
 
+// Refresh tokens work once, so requests that expire together must share one refresh. Separate refreshes
+// would invalidate each other and sign the user out.
+let refreshing = null;
+
+/** Resolves when new tokens are stored; throws { status: 401 } when the session is really over. */
+function refreshSession() {
+  refreshing ??= (async () => {
+    const res = await fetch(`${API}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setTokens(data.accessToken, data.refreshToken);
+      return;
+    }
+    // Another tab may have refreshed first: use the tokens it stored
+    const stored = localStorage.getItem('refreshToken');
+    if (stored && stored !== refreshToken) {
+      refreshToken = stored;
+      accessToken = localStorage.getItem('accessToken');
+      return;
+    }
+    const over = res.status === 401 || res.status === 400;
+    throw Object.assign(new Error(over ? 'Session expired' : 'Request failed'), { status: res.status, sessionOver: over });
+  })().finally(() => { refreshing = null; });
+  return refreshing;
+}
+
 async function request(path, options = {}) {
   const headers = { ...options.headers };
   if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
@@ -32,25 +62,22 @@ async function request(path, options = {}) {
   const lang = localStorage.getItem('appLanguage');
   if (lang) headers['X-Language'] = lang;
 
+  const usedToken = accessToken;
   let res = await fetch(`${API}${path}`, { ...options, headers });
 
-  if (res.status === 401 && refreshToken) {
-    const refreshRes = await fetch(`${API}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
-    });
-
-    if (refreshRes.ok) {
-      const data = await refreshRes.json();
-      setTokens(data.accessToken, data.refreshToken);
-      headers['Authorization'] = `Bearer ${data.accessToken}`;
-      res = await fetch(`${API}${path}`, { ...options, headers });
-    } else {
-      clearTokens();
-      if (onAuthError) onAuthError();
-      throw new Error('Session expired');
+  if (res.status === 401 && usedToken && refreshToken) {
+    try {
+      if (accessToken === usedToken) await refreshSession(); // else: refreshed while this request was in flight
+    } catch (err) {
+      // Only an expired session signs out; a server hiccup or lost connection keeps it
+      if (err.sessionOver) {
+        clearTokens();
+        if (onAuthError) onAuthError();
+      }
+      throw err;
     }
+    headers['Authorization'] = `Bearer ${accessToken}`;
+    res = await fetch(`${API}${path}`, { ...options, headers });
   }
 
   if (!res.ok) {
@@ -72,6 +99,8 @@ export const auth = {
   providers: () => request('/auth/providers'),
   social: (data) => request('/auth/social', { method: 'POST', body: JSON.stringify(data) }),
   setPassword: (data) => request('/auth/password', { method: 'POST', body: JSON.stringify(data) }),
+  forgotPassword: (email) => request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
+  resetPassword: (data) => request('/auth/reset-password', { method: 'POST', body: JSON.stringify(data) }),
   acceptTerms: () => request('/auth/terms', { method: 'POST', body: JSON.stringify({ acceptedTerms: true }) }),
 };
 
@@ -111,6 +140,9 @@ export const reports = {
   weekly: (offset = 0) => withCache(`weekly:${offset}`, () => request(`/reports/weekly?offset=${offset}`)),
   suggestion: () => request('/reports/suggestion'),
   analyze: () => request('/reports/analyze'),
+  mealIdeas: () => request('/reports/meal-ideas', { method: 'POST' }),
+  streak: () => withCache('streak', () => request('/reports/streak')),
+  backfill: () => request('/reports/backfill-stats', { method: 'POST' }),
   weightHistory: () => withCache('weightHistory', () => request('/reports/weight-history')),
 };
 
@@ -131,11 +163,7 @@ export const storiesApi = {
   upload: (file) => {
     const form = new FormData();
     form.append('video', file);
-    return fetch(`${API}/stories`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}`, 'X-Language': localStorage.getItem('appLanguage') || 'en' },
-      body: form,
-    }).then(r => r.ok ? r.json() : r.json().then(e => Promise.reject(e)));
+    return request('/stories', { method: 'POST', body: form });
   },
   view: (id) => request(`/stories/${id}/view`, { method: 'POST' }),
   remove: (id) => request(`/stories/${id}`, { method: 'DELETE' }),

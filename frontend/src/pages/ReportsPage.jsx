@@ -14,31 +14,18 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [selectedMeal, setSelectedMeal] = useState(null);
 
-  const fetchDaily = async (d) => {
-    try {
-      const res = await reports.daily(d);
-      setDaily(res);
-    } catch (err) {
-      console.error('Failed to load daily report:', err);
-      setDaily(null);
-    }
-  };
-
-  const fetchWeeklyAndSuggestion = async () => {
-    try {
-      const [w, s] = await Promise.all([
-        reports.weekly(),
-        reports.suggestion(),
-      ]);
-      setWeekly(w.days || []);
-      setSuggestion(s.suggestion || '');
-    } catch (err) {
-      console.error('Failed to load weekly/suggestion:', err);
-    }
-  };
+  const fetchDaily = (d) => reports.daily(d).then(setDaily).catch((err) => {
+    console.error('Failed to load daily report:', err);
+    setDaily(null);
+  });
 
   useEffect(() => {
-    Promise.all([fetchDaily(date), fetchWeeklyAndSuggestion()]).finally(() => setLoading(false));
+    // Loaded separately: a failed AI suggestion must not hide the weekly chart
+    const weeklyLoad = reports.weekly().then((w) => setWeekly(w.days || [])).catch((err) => console.error('Failed to load weekly report:', err));
+    reports.suggestion().then((r) => setSuggestion(r.suggestion || '')).catch(() => {});
+    const dailyLoad = reports.daily(date).then(setDaily).catch((err) => console.error('Failed to load daily report:', err));
+    Promise.all([dailyLoad, weeklyLoad]).finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- first load only; date changes go through handleDateChange
   }, []);
 
   const handleDateChange = (e) => {
@@ -152,7 +139,7 @@ export default function ReportsPage() {
                 labelFormatter={(d) => new Date(d + 'T00:00:00').toLocaleDateString()}
                 formatter={(value) => [`${value} ${t('common.kcal')}`, t('common.calories')]}
               />
-              <Bar dataKey="calories" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="totals.calories" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         ) : (

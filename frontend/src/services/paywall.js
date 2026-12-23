@@ -1,5 +1,5 @@
 // App-wide paywall bus: openPaywall() from anywhere, <Paywall /> (mounted in App.jsx) renders it.
-// `reason` is the daily limit that was hit ('photoScans' | 'voiceSeconds' | 'analyses') or 'profile'.
+// `reason` is the daily limit that was hit ('photoScans' | 'voiceSeconds' | 'analyses' | 'mealIdeas') or 'profile'.
 const listeners = new Set();
 
 export function openPaywall(reason = 'profile') {

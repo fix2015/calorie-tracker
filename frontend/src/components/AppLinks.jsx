@@ -3,9 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { useTranslation } from '../i18n';
+import { useAuth } from '../services/AuthContext';
+import { APP_STORE_URL } from '../config/company';
 
 const LINK_HOST = 'calories.probooking.app';
-const APP_STORE_URL = 'https://apps.apple.com/app/id6819706002';
 // Android is still on the internal test track; set this once it is public on Google Play.
 const PLAY_URL = null;
 const DISMISS_KEY = 'appPromptDismissedAt';
@@ -47,22 +48,24 @@ function recentlyDismissed() {
   }
 }
 
-const HIDDEN_ON = ['/login', '/register', '/terms', '/privacy', '/admin'];
+const HIDDEN_ON = ['/login', '/register', '/forgot-password', '/reset-password', '/terms', '/privacy', '/admin'];
 
 /** Mobile browser: a bottom sheet suggesting the app, at most once a week. Never inside the app itself. */
 export function AppDownloadPrompt() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const url = Capacitor.isNativePlatform() ? null : storeUrl();
-  const hiddenHere = HIDDEN_ON.some((p) => location.pathname.startsWith(p));
+  const hiddenHere = HIDDEN_ON.some((p) => location.pathname.startsWith(p))
+    || (!user && location.pathname === '/'); // the landing page links to the app itself
 
   useEffect(() => {
     if (!url || hiddenHere || recentlyDismissed()) return undefined;
     if (window.matchMedia?.('(display-mode: standalone)').matches) return undefined;
-    const timer = setTimeout(() => setOpen(true), 1500);
+    const timer = setTimeout(() => setOpen(true), user ? 1500 : 10000);
     return () => clearTimeout(timer);
-  }, [url, hiddenHere]);
+  }, [url, hiddenHere, user]);
 
   if (!open || hiddenHere) return null;
 

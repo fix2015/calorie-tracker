@@ -7,6 +7,7 @@ import { photoSrc } from '../services/photoUrl';
 import { useTranslation } from '../i18n';
 import AddMealModal from '../components/AddMealModal';
 import MealDetailModal from '../components/MealDetailModal';
+import MealIdeas from '../components/MealIdeas';
 import { readCache } from '../services/offlineCache';
 import { openPaywall, isLimitError } from '../services/paywall';
 
@@ -33,6 +34,11 @@ export default function DashboardPage() {
   const [swipedMealId, setSwipedMealId] = useState(null);
   const [renderNow] = useState(() => Date.now());
   const swipeRef = useRef({ startX: 0, startY: 0, currentX: 0, swiping: false });
+
+  const [streak, setStreak] = useState(() => readCache('streak'));
+  const mealCount = daily?.meals?.length;
+  // Re-read after every added or deleted meal
+  useEffect(() => { reports.streak().then(setStreak).catch(() => {}); }, [mealCount]);
 
   const target = user?.dailyCalorieTarget || 2000;
   const macroTargets = calcMacroTargets(user);
@@ -67,10 +73,7 @@ export default function DashboardPage() {
   useEffect(() => { reports.weekly(weekOffset).then((data) => setWeeklyData(data.days || [])).catch(() => {}); }, [weekOffset]);
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/reports/backfill-stats`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${localStorage.getItem('accessToken')}` },
-    }).catch(() => {}).finally(() => {
+    reports.backfill().catch(() => {}).finally(() => {
       reports.weekly(weekOffset).then((data) => setWeeklyData(data.days || [])).catch(() => {});
     });
     reports.weightHistory().then((data) => setWeightHistory(data.logs || [])).catch(() => {});
@@ -272,6 +275,13 @@ export default function DashboardPage() {
             <strong>{Math.max(0, target - consumed)}</strong>
             <span>{t('dashboard.remaining')}</span>
           </div>
+          {streak?.days > 1 && (
+            <div className={`dash-stat dash-streak${streak.loggedToday ? ' done' : ''}`} title={t(streak.loggedToday ? 'dashboard.streakDone' : 'dashboard.streakKeep')}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 6 6.500 6 12a6 6 0 0 1-12 0c0-2.500 1-4 2.500-5.500C9 11 10 12 11 12c1.500 0 1.500-5 1-10Z"/></svg>
+              <strong>{streak.days}</strong>
+              <span>{t('dashboard.streak')}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -317,11 +327,15 @@ export default function DashboardPage() {
             <span className="ai-analyze-icon">✦</span>
             <span>{t('dashboard.aiNutritionAnalysis')}</span>
           </button>
+          {isToday && <MealIdeas onLogged={fetchData} />}
 
           <div className="card">
             <h2 style={{ marginBottom: 'var(--space-md)', fontSize: 'var(--font-size-lg)' }}>{t('dashboard.recentMeals')}</h2>
             {todayMeals.length === 0 ? (
-              <p style={{ color: 'var(--color-text-secondary)', padding: 'var(--space-md) 0', textAlign: 'center' }}>{t('dashboard.noMealsToday')}</p>
+              <div className="dash-empty">
+                <p>{t('dashboard.noMealsToday')}</p>
+                {isToday && <button type="button" className="btn btn-primary" onClick={() => navigate('/scan')}>{t('onboarding.firstScan')}</button>}
+              </div>
             ) : todayMeals.map((m) => (
               <div
                 className="dash-meal-swipe-wrapper"

@@ -1,4 +1,6 @@
 const { Router } = require('express');
+const crypto = require('crypto');
+const rateLimit = require('express-rate-limit');
 const prisma = require('../utils/prisma');
 
 const router = Router();
@@ -6,6 +8,20 @@ const router = Router();
 // Admin credentials come from the environment only; without ADMIN_PASS the admin API stays locked.
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS;
+
+const sameText = (a, b) => {
+  const hash = (v) => crypto.createHash('sha256').update(String(v)).digest();
+  return crypto.timingSafeEqual(hash(a), hash(b));
+};
+
+// Slows down password guessing; successful requests don't count
+router.use(rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (req, res) => res.statusCode !== 401,
+  message: { error: 'Too many attempts, try again in 15 minutes' },
+}));
 
 // Simple admin auth middleware
 function adminAuth(req, res, next) {
@@ -17,8 +33,8 @@ function adminAuth(req, res, next) {
     return res.status(401).json({ error: 'Admin auth required' });
   }
   const decoded = Buffer.from(auth.slice(6), 'base64').toString();
-  const [user, pass] = decoded.split(':');
-  if (user !== ADMIN_USER || pass !== ADMIN_PASS) {
+  const colon = decoded.indexOf(':'); // the password itself may contain ':'
+  if (!sameText(decoded.slice(0, colon), ADMIN_USER) || !sameText(decoded.slice(colon + 1), ADMIN_PASS)) {
     return res.status(401).json({ error: 'Invalid admin credentials' });
   }
   next();
@@ -72,7 +88,14 @@ router.get('/stats', async (req, res, next) => {
       where: { createdAt: { gte: new Date(new Date().toISOString().split('T')[0]) } },
     });
 
+    // Sign-up funnel, last 30 days (counted by POST /api/public/events; no personal data)
+    const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+    const funnelRows = await prisma.funnelCount.groupBy({ by: ['event'], where: { day: { gte: since } }, _sum: { count: true } });
+    const funnel = Object.fromEntries(funnelRows.map((r) => [r.event, r._sum.count]));
+    funnel.registered = await prisma.user.count({ where: { isDemo: false, createdAt: { gte: new Date(since) } } });
+
     res.json({
+      funnel,
       users: userCount,
       meals: mealCount,
       likes: likeCount,

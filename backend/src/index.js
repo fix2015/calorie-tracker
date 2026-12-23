@@ -18,6 +18,11 @@ const { errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
 const PORT = process.env.PORT || 3001;
 
 // Web origin(s) from CORS_ORIGIN (comma-separated), plus the Capacitor web views of the iOS / Android apps

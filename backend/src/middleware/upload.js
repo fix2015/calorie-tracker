@@ -1,5 +1,4 @@
 const multer = require('multer');
-const path = require('path');
 const fs = require('fs');
 
 const uploadDir = process.env.UPLOAD_DIR || './uploads';
@@ -7,10 +6,18 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
+const EXTENSIONS = {
+  'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp',
+  'video/mp4': '.mp4', 'video/quicktime': '.mov', 'video/webm': '.webm',
+  'audio/webm': '.webm', 'audio/ogg': '.ogg', 'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a',
+  'audio/mpeg': '.mp3', 'audio/wav': '.wav',
+};
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    // From the checked type, never the client's file name: /uploads is served publicly
+    const ext = EXTENSIONS[file.mimetype] || '';
     cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`);
   },
 });
@@ -20,7 +27,7 @@ const imageFilter = (req, file, cb) => {
   if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only JPEG, PNG, and WebP images are allowed'), false);
+    cb(Object.assign(new Error('Only JPEG, PNG, and WebP images are allowed'), { status: 400 }), false);
   }
 };
 
@@ -29,7 +36,7 @@ const videoFilter = (req, file, cb) => {
   if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only MP4, MOV, and WebM videos are allowed'), false);
+    cb(Object.assign(new Error('Only MP4, MOV, and WebM videos are allowed'), { status: 400 }), false);
   }
 };
 
@@ -50,7 +57,7 @@ const audioFilter = (req, file, cb) => {
   if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Unsupported audio format'), false);
+    cb(Object.assign(new Error('Unsupported audio format'), { status: 400 }), false);
   }
 };
 

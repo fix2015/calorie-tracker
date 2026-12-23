@@ -103,9 +103,22 @@ router.post('/:id/view', authenticate, async (req, res, next) => {
   }
 });
 
+/** Answers 404 / 503 and returns false unless the caller posted this story (the video service doesn't check). */
+async function requireOwnStory(req, res) {
+  const own = await ms.getUserStories(req.userId);
+  if (!own) {
+    res.status(503).json({ error: 'Video service not available' });
+    return false;
+  }
+  if (own.stories.some((s) => s.id === req.params.id)) return true;
+  res.status(404).json({ error: 'Story not found' });
+  return false;
+}
+
 // DELETE /:id — delete own story
 router.delete('/:id', authenticate, async (req, res, next) => {
   try {
+    if (!(await requireOwnStory(req, res))) return;
     const svc = await ms.deleteStory(req.params.id);
     res.json(svc || { deleted: true });
   } catch (err) {
@@ -116,6 +129,7 @@ router.delete('/:id', authenticate, async (req, res, next) => {
 // GET /:id/viewers — who viewed
 router.get('/:id/viewers', authenticate, async (req, res, next) => {
   try {
+    if (!(await requireOwnStory(req, res))) return;
     const svc = await ms.getStoryViewers(req.params.id);
     if (!svc) return res.json({ viewers: [] });
 

@@ -1,4 +1,5 @@
 const { Router } = require('express');
+const rateLimit = require('express-rate-limit');
 const prisma = require('../utils/prisma');
 const { authenticate, optionalAuth } = require('../middleware/auth');
 const { commentSchema } = require('../utils/validation');
@@ -8,14 +9,49 @@ const { withVisibleMeals, filterVisibleComments, isHidden } = require('../utils/
 
 const router = Router();
 
+// Steps before sign-up that the web app reports. Only a daily total per step is stored: no user, IP or cookie.
+const FUNNEL_EVENTS = ['landing_view', 'plan_used', 'plan_saved', 'register_view'];
+const eventLimiter = rateLimit({ windowMs: 60 * 1000, max: 30, message: { error: 'Too many events' } });
+
+router.post('/events', eventLimiter, async (req, res, next) => {
+  try {
+    const { event } = req.body || {};
+    if (!FUNNEL_EVENTS.includes(event)) return res.status(400).json({ error: 'Unknown event' });
+    const day = new Date().toISOString().slice(0, 10);
+    await prisma.funnelCount.createMany({ data: [{ day, event }], skipDuplicates: true });
+    await prisma.funnelCount.update({ where: { day_event: { day, event } }, data: { count: { increment: 1 } } });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * Whether `viewerId` (may be undefined) may see this meal: the owner always; others only when the meal and
+ * the profile are public, the meal isn't hidden by reports, and they follow a followers-only profile.
+ * `meal` needs userId, isPublic and user { isPublic, followersOnly }.
+ */
+async function canViewMeal(meal, viewerId) {
+  if (!meal) return false;
+  if (viewerId && meal.userId === viewerId) return true;
+  if (!meal.isPublic || !meal.user.isPublic) return false;
+  if (await isHidden('MEAL', meal.id)) return false;
+  if (!meal.user.followersOnly) return true;
+  if (!viewerId) return false;
+  const stats = await ms.getUserFollowStats(meal.userId, viewerId);
+  return !!stats?.isFollowing;
+}
+
+const clampLimit = (value, fallback, max) => Math.min(Math.max(parseInt(value) || fallback, 1), max);
+
 // POST /meals/:mealId/save — toggle save/bookmark
 router.post('/meals/:mealId/save', authenticate, async (req, res, next) => {
   try {
     const meal = await prisma.meal.findUnique({
       where: { id: req.params.mealId },
-      include: { user: { select: { isPublic: true } } },
+      include: { user: { select: { isPublic: true, followersOnly: true } } },
     });
-    if (!meal || !meal.user.isPublic) return res.status(404).json({ error: 'Meal not found' });
+    if (!(await canViewMeal(meal, req.userId))) return res.status(404).json({ error: 'Meal not found' });
 
     const svc = await ms.toggleSave(req.userId, meal.id);
     res.json(svc);
@@ -31,8 +67,17 @@ router.get('/saved', authenticate, async (req, res, next) => {
     if (!svc) return res.json({ meals: [], nextCursor: null });
 
     const mealIds = svc.saves.map(s => s.contentId);
+    const following = (await ms.getFollowing(req.userId))?.users || [];
     const meals = await prisma.meal.findMany({
-      where: await withVisibleMeals({ id: { in: mealIds } }),
+      // Saved earlier, but the owner may have made the meal or profile private since
+      where: await withVisibleMeals({
+        id: { in: mealIds },
+        OR: [
+          { userId: req.userId },
+          { isPublic: true, user: { isPublic: true, followersOnly: false } },
+          { isPublic: true, user: { isPublic: true }, userId: { in: following } },
+        ],
+      }),
       select: {
         id: true, name: true, calories: true, proteinG: true, carbsG: true, fatG: true,
         photoUrl: true, consumedAt: true, tags: true,
@@ -82,10 +127,10 @@ router.get('/search', optionalAuth, async (req, res, next) => {
 // GET /trending — popular public meals
 router.get('/trending', optionalAuth, async (req, res, next) => {
   try {
-    const limit = Math.min(parseInt(req.query.limit) || 12, 48);
+    const limit = clampLimit(req.query.limit, 12, 48);
     const cursor = req.query.cursor || null;
     const tag = req.query.tag || null;
-    const where = { isPublic: true, user: { isPublic: true } };
+    const where = { isPublic: true, user: { isPublic: true, followersOnly: false } };
     if (req.userId) where.userId = { not: req.userId };
     if (tag) where.tags = { has: tag };
 
@@ -114,8 +159,8 @@ router.get('/trending', optionalAuth, async (req, res, next) => {
 // GET /popular-users — public users sorted by followers
 router.get('/popular-users', optionalAuth, async (req, res, next) => {
   try {
-    const limit = Math.min(parseInt(req.query.limit) || 10, 30);
-    const offset = parseInt(req.query.offset) || 0;
+    const limit = clampLimit(req.query.limit, 10, 30);
+    const offset = Math.max(parseInt(req.query.offset) || 0, 0);
     const where = { isPublic: true, username: { not: null } };
     if (req.userId) where.id = { not: req.userId };
 
@@ -168,7 +213,7 @@ router.get('/feed', authenticate, async (req, res, next) => {
 
     if (ids.length === 0) return res.json({ meals: [], nextCursor: null });
 
-    const limit = Math.min(parseInt(req.query.limit) || 12, 48);
+    const limit = clampLimit(req.query.limit, 12, 48);
     const cursor = req.query.cursor || null;
 
     const meals = await prisma.meal.findMany({
@@ -213,7 +258,7 @@ router.get('/u/:username', optionalAuth, async (req, res, next) => {
       },
     });
 
-    if (!user || !user.isPublic) return res.status(404).json({ error: 'Profile not found' });
+    if (!user || (!user.isPublic && user.id !== req.userId)) return res.status(404).json({ error: 'Profile not found' });
 
     // Check blocked via service
     if (req.userId && req.userId !== user.id) {
@@ -229,8 +274,8 @@ router.get('/u/:username', optionalAuth, async (req, res, next) => {
 
     const isOwner = req.userId === user.id;
     const canSeeMeals = !user.followersOnly || isFollowing || isOwner;
-    const { isPublic, ...profile } = user;
-    res.json({ ...profile, isFollowing, canSeeMeals });
+    // Only the owner gets here with isPublic: false
+    res.json({ ...user, isFollowing, canSeeMeals });
   } catch (err) {
     next(err);
   }
@@ -253,10 +298,10 @@ router.post('/u/:username/follow', authenticate, async (req, res, next) => {
 });
 
 // GET /u/:username/followers
-router.get('/u/:username/followers', async (req, res, next) => {
+router.get('/u/:username/followers', optionalAuth, async (req, res, next) => {
   try {
     const user = await prisma.user.findUnique({ where: { username: req.params.username }, select: { id: true, isPublic: true } });
-    if (!user || !user.isPublic) return res.status(404).json({ error: 'Not found' });
+    if (!user || (!user.isPublic && user.id !== req.userId)) return res.status(404).json({ error: 'Not found' });
 
     const svc = await ms.getFollowers(user.id);
     if (!svc || !svc.users?.length) return res.json({ users: [], nextCursor: null });
@@ -272,10 +317,10 @@ router.get('/u/:username/followers', async (req, res, next) => {
 });
 
 // GET /u/:username/following
-router.get('/u/:username/following', async (req, res, next) => {
+router.get('/u/:username/following', optionalAuth, async (req, res, next) => {
   try {
     const user = await prisma.user.findUnique({ where: { username: req.params.username }, select: { id: true, isPublic: true } });
-    if (!user || !user.isPublic) return res.status(404).json({ error: 'Not found' });
+    if (!user || (!user.isPublic && user.id !== req.userId)) return res.status(404).json({ error: 'Not found' });
 
     const svc = await ms.getFollowing(user.id);
     if (!svc || !svc.users?.length) return res.json({ users: [], nextCursor: null });
@@ -307,8 +352,7 @@ router.post('/u/:username/block', authenticate, async (req, res, next) => {
 // GET /blocked — list blocked users
 router.get('/blocked', authenticate, async (req, res, next) => {
   try {
-    const svc = await ms.checkBlocked(req.userId);
-    // Fallback to local for listing since social service checkBlocked is pair-based
+    // Local mirror of the social service's blocks (see toggleBlock in services/microservices.js)
     const blocks = await prisma.blockedUser.findMany({
       where: { blockerId: req.userId },
       include: { blocked: { select: { id: true, name: true, username: true, avatarUrl: true, isDemo: true } } },
@@ -327,7 +371,7 @@ router.get('/u/:username/meals', optionalAuth, async (req, res, next) => {
       where: { username: req.params.username },
       select: { id: true, isPublic: true, followersOnly: true },
     });
-    if (!user || !user.isPublic) return res.status(404).json({ error: 'Profile not found' });
+    if (!user || (!user.isPublic && user.id !== req.userId)) return res.status(404).json({ error: 'Profile not found' });
 
     if (req.userId && req.userId !== user.id) {
       const svcBlocked = await ms.checkBlocked(user.id, req.userId);
@@ -343,7 +387,7 @@ router.get('/u/:username/meals', optionalAuth, async (req, res, next) => {
       if (!isFollower) return res.json({ meals: [], nextCursor: null });
     }
 
-    const limit = Math.min(parseInt(req.query.limit) || 12, 48);
+    const limit = clampLimit(req.query.limit, 12, 48);
     const cursor = req.query.cursor || null;
     const meals = await prisma.meal.findMany({
       where: await withVisibleMeals({ userId: user.id, isPublic: true }),
@@ -372,12 +416,11 @@ router.get('/meals/:mealId', optionalAuth, async (req, res, next) => {
     const meal = await prisma.meal.findUnique({
       where: { id: req.params.mealId },
       include: {
-        user: { select: { id: true, username: true, name: true, avatarUrl: true, isPublic: true, isDemo: true } },
+        user: { select: { id: true, username: true, name: true, avatarUrl: true, isPublic: true, followersOnly: true, isDemo: true } },
         _count: { select: { likes: true, comments: true } },
       },
     });
-    if (!meal || !meal.user.isPublic || !meal.isPublic) return res.status(404).json({ error: 'Meal not found' });
-    if (await isHidden('MEAL', meal.id)) return res.status(404).json({ error: 'Meal not found' });
+    if (!(await canViewMeal(meal, req.userId))) return res.status(404).json({ error: 'Meal not found' });
 
     let isLiked = false;
     let isSaved = false;
@@ -421,9 +464,9 @@ router.post('/meals/:mealId/like', authenticate, async (req, res, next) => {
   try {
     const meal = await prisma.meal.findUnique({
       where: { id: req.params.mealId },
-      include: { user: { select: { id: true, isPublic: true } } },
+      include: { user: { select: { id: true, isPublic: true, followersOnly: true } } },
     });
-    if (!meal || !meal.user.isPublic) return res.status(404).json({ error: 'Meal not found' });
+    if (!(await canViewMeal(meal, req.userId))) return res.status(404).json({ error: 'Meal not found' });
 
     const svc = await ms.toggleLike(req.userId, meal.id);
     if (svc.liked) createNotification(meal.user.id, req.userId, 'like', { mealId: meal.id });
@@ -439,9 +482,9 @@ router.post('/meals/:mealId/comments', authenticate, async (req, res, next) => {
     const data = commentSchema.parse(req.body);
     const meal = await prisma.meal.findUnique({
       where: { id: req.params.mealId },
-      include: { user: { select: { id: true, isPublic: true } } },
+      include: { user: { select: { id: true, isPublic: true, followersOnly: true } } },
     });
-    if (!meal || !meal.user.isPublic) return res.status(404).json({ error: 'Meal not found' });
+    if (!(await canViewMeal(meal, req.userId))) return res.status(404).json({ error: 'Meal not found' });
 
     const svc = await ms.addComment(req.userId, meal.id, data.text);
 
@@ -480,13 +523,13 @@ router.post('/comments/:commentId/like', authenticate, async (req, res, next) =>
 });
 
 // GET /meals/:mealId/comments — list comments
-router.get('/meals/:mealId/comments', async (req, res, next) => {
+router.get('/meals/:mealId/comments', optionalAuth, async (req, res, next) => {
   try {
     const meal = await prisma.meal.findUnique({
       where: { id: req.params.mealId },
-      include: { user: { select: { isPublic: true } } },
+      include: { user: { select: { isPublic: true, followersOnly: true } } },
     });
-    if (!meal || !meal.user.isPublic) return res.status(404).json({ error: 'Meal not found' });
+    if (!(await canViewMeal(meal, req.userId))) return res.status(404).json({ error: 'Meal not found' });
 
     const svc = await ms.getComments(meal.id, req.query.cursor, parseInt(req.query.limit) || 20);
     if (!svc) return res.json({ comments: [], nextCursor: null });

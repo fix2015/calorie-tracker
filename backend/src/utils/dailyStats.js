@@ -97,4 +97,27 @@ async function backfillDailyStats(userId, days = 30) {
   }
 }
 
-module.exports = { refreshDailyStat, getDailyStats, backfillDailyStats };
+/**
+ * Days in a row with a logged meal, ending today — or yesterday, so the streak isn't shown as lost
+ * before the user has had a chance to log today.
+ */
+function streakFromDates(loggedDates, now = new Date()) {
+  const logged = new Set(loggedDates);
+  const day = (back) => new Date(now.getTime() - back * 86400000).toISOString().slice(0, 10);
+  const loggedToday = logged.has(day(0));
+  let days = 0;
+  while (logged.has(day(days + (loggedToday ? 0 : 1)))) days++;
+  return { days, loggedToday };
+}
+
+async function getStreak(userId) {
+  const rows = await prisma.dailyStat.findMany({
+    where: { userId, mealCount: { gt: 0 } },
+    orderBy: { date: 'desc' },
+    take: 400,
+    select: { date: true },
+  });
+  return streakFromDates(rows.map((r) => r.date));
+}
+
+module.exports = { getStreak, streakFromDates, refreshDailyStat, getDailyStats, backfillDailyStats };

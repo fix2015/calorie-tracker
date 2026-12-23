@@ -165,6 +165,10 @@ function PublicProfileView({ username }) {
 
         {profile.bio && <p className="public-bio">{profile.bio}</p>}
 
+        {profile.isPublic === false && (
+          <p className="profile-private-note">{t('publicProfile.onlyYou')} <Link to="/profile">{t('publicProfile.changePrivacy')}</Link></p>
+        )}
+
         <div className="profile-actions-row">
           {currentUser && currentUser.id !== profile.id && !profile.isDemo && (
             <>
@@ -223,13 +227,13 @@ function PublicProfileView({ username }) {
               </Link>
             </>
           )}
-          <button aria-label={t('common.share')} className="action-icon-btn action-icon-share" title={t('common.share')} onClick={handleShare}>
+          {profile.isPublic !== false && <button aria-label={t('common.share')} className="action-icon-btn action-icon-share" title={t('common.share')} onClick={handleShare}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
               <polyline points="16 6 12 2 8 6" />
               <line x1="12" y1="2" x2="12" y2="15" />
             </svg>
-          </button>
+          </button>}
           {currentUser && currentUser.id !== profile.id && (
             <button
               className="action-icon-btn action-icon-block"

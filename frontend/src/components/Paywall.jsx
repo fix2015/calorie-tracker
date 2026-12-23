@@ -83,6 +83,7 @@ export default function Paywall() {
           <li><strong>{t('pro.benefitScans', 10)}</strong><span>{t('pro.freeHas', free.photoScans)}</span></li>
           <li><strong>{t('pro.benefitVoice')}</strong><span>{t('pro.proOnly')}</span></li>
           <li><strong>{t('pro.benefitAnalysis', 10)}</strong><span>{t('pro.freeHas', free.analyses)}</span></li>
+          <li><strong>{t('pro.benefitIdeas')}</strong><span>{t('pro.proOnly')}</span></li>
         </ul>
 
         {isPro ? (

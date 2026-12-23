@@ -1,7 +1,10 @@
 const { z } = require('zod');
 
+// Stored lower-case, so Anna@x.com and anna@x.com are one account
+const email = z.string().trim().toLowerCase().email();
+
 const registerSchema = z.object({
-  email: z.string().email(),
+  email,
   password: z.string().min(8),
   name: z.string().min(1).max(100),
   age: z.number().int().min(10).max(120).optional(),
@@ -15,7 +18,7 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.string().email(),
+  email,
   password: z.string().min(1),
 });
 
@@ -29,6 +32,13 @@ const socialLoginSchema = z.object({
 
 const acceptTermsSchema = z.object({
   acceptedTerms: z.literal(true),
+});
+
+const forgotPasswordSchema = z.object({ email });
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(1).max(200),
+  password: z.string().min(8),
 });
 
 const setPasswordSchema = z.object({
@@ -66,4 +76,4 @@ const manualMealSchema = z.object({
 });
 
 module.exports = { registerSchema, loginSchema, socialLoginSchema,
-  acceptTermsSchema, setPasswordSchema, updateProfileSchema, manualMealSchema, commentSchema };
+  acceptTermsSchema, setPasswordSchema, forgotPasswordSchema, resetPasswordSchema, updateProfileSchema, manualMealSchema, commentSchema };

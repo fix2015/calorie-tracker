@@ -91,6 +91,7 @@ model User {
 
   meals               Meal[]
   refreshTokens       RefreshToken[]
+  passwordResets      PasswordResetToken[]
   suggestions         SuggestionCache[]
   likes               Like[]
   comments            Comment[]
@@ -167,6 +168,20 @@ model RefreshToken {
 
   @@index([tokenHash])
   @@map("refresh_tokens")
+}
+
+// "Forgot password" links; deleted once a password is set
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("password_reset_tokens")
 }
 
 model SuggestionCache {
@@ -388,4 +403,14 @@ model Report {
   @@index([targetType, targetId, status])
   @@index([status, createdAt])
   @@map("content_reports")
+}
+
+// Daily totals of the steps before sign-up (landing view, calculator used…). Counts only, no personal data.
+model FunnelCount {
+  day   String // YYYY-MM-DD, UTC
+  event String
+  count Int    @default(0)
+
+  @@id([day, event])
+  @@map("funnel_counts")
 }

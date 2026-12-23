@@ -1,16 +1,17 @@
-const { notifyAdmin } = require('../services/telegram');
+const { notifyAdmin, notifyError } = require('../services/telegram');
 const express = require('express');
 const { Router } = express;
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
 const prisma = require('../utils/prisma');
-const { signAccessToken, signRefreshToken, verifyRefreshToken } = require('../utils/jwt');
-const { registerSchema, loginSchema, socialLoginSchema, acceptTermsSchema, setPasswordSchema } = require('../utils/validation');
+const { signAccessToken, signRefreshToken, verifyRefreshToken, REFRESH_TOKEN_DAYS } = require('../utils/jwt');
+const { registerSchema, loginSchema, socialLoginSchema, acceptTermsSchema, setPasswordSchema, forgotPasswordSchema, resetPasswordSchema } = require('../utils/validation');
 const { TERMS_VERSION, TERMS_REQUIRED, needsTermsAcceptance } = require('../utils/terms');
 const { computeDailyCalorieTarget } = require('../utils/calories');
 const { authenticate } = require('../middleware/auth');
 const social = require('../services/socialAuth');
+const { emailConfigured, sendEmail, passwordResetEmail } = require('../services/email');
 
 const router = Router();
 
@@ -21,21 +22,29 @@ const authLimiter = rateLimit({
   skipSuccessfulRequests: true,
 });
 
+const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
+
 async function createTokens(userId) {
   const accessToken = signAccessToken(userId);
   const refreshToken = signRefreshToken(userId);
-  const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+  const tokenHash = sha256(refreshToken);
 
+  await prisma.refreshToken.deleteMany({ where: { userId, expiresAt: { lte: new Date() } } });
   await prisma.refreshToken.create({
     data: {
       userId,
       tokenHash,
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000),
     },
   });
 
   return { accessToken, refreshToken };
 }
+
+/** Case-insensitive: accounts made before emails were lower-cased may contain capitals. */
+const findByEmail = async (email) =>
+  (await prisma.user.findUnique({ where: { email } }))
+  || prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } } });
 
 // Auto-generate a unique-ish username from the display name
 async function generateUsername(name) {
@@ -50,7 +59,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
   try {
     const data = registerSchema.parse(req.body);
     if (data.acceptedTerms !== true) return res.status(400).json({ error: TERMS_REQUIRED, code: 'TERMS_REQUIRED' });
-    const existing = await prisma.user.findUnique({ where: { email: data.email } });
+    const existing = await findByEmail(data.email);
     if (existing) return res.status(409).json({ error: 'Email already registered' });
 
     const passwordHash = await bcrypt.hash(data.password, 10);
@@ -64,7 +73,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
         passwordHash,
         name: data.name,
         username,
-        isPublic: true,
+        isPublic: false, // sharing is a choice, made in Profile
         age: data.age,
         gender: data.gender,
         heightCm: data.heightCm,
@@ -75,6 +84,8 @@ router.post('/register', authLimiter, async (req, res, next) => {
         goal: data.goal,
         dailyCalorieTarget,
         termsAcceptedAt: new Date(),
+        // First point of the weight chart
+        ...(data.weightKg && { weightLogs: { create: { weightKg: data.weightKg } } }),
       },
       select: { id: true, email: true, name: true, dailyCalorieTarget: true },
     });
@@ -90,7 +101,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
 router.post('/login', authLimiter, async (req, res, next) => {
   try {
     const { email, password } = loginSchema.parse(req.body);
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await findByEmail(email);
     // Accounts created with Apple / Google have no password until the user sets one
     if (!user || !user.passwordHash) return res.status(401).json({ error: 'Invalid credentials' });
 
@@ -113,14 +124,14 @@ router.post('/refresh', async (req, res, next) => {
     if (!refreshToken) return res.status(400).json({ error: 'Refresh token required' });
 
     const payload = verifyRefreshToken(refreshToken);
-    const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+    const tokenHash = sha256(refreshToken);
 
     const stored = await prisma.refreshToken.findFirst({
       where: { tokenHash, userId: payload.userId, expiresAt: { gt: new Date() } },
     });
     if (!stored) return res.status(401).json({ error: 'Invalid refresh token' });
 
-    await prisma.refreshToken.delete({ where: { id: stored.id } });
+    await prisma.refreshToken.deleteMany({ where: { id: stored.id } });
     const tokens = await createTokens(payload.userId);
     res.json(tokens);
   } catch (err) {
@@ -232,7 +243,7 @@ async function resolveSocialUser(identity, displayName, acceptedTerms) {
       passwordHash: null,
       name,
       username: await generateUsername(name),
-      isPublic: true,
+      isPublic: false,
       profileComplete: false,
       termsAcceptedAt: new Date(),
       identities: {
@@ -322,6 +333,78 @@ router.post('/apple/callback', express.urlencoded({ extended: false }), async (r
   } catch (err) {
     console.error('[social-auth] Apple callback failed:', err.message);
     back({ success: 'false', error: 'server_error' });
+  }
+});
+
+// ─── Forgot password ───
+
+const RESET_TTL_MS = 60 * 60 * 1000;
+const RESET_RESEND_MS = 60 * 1000;
+const RESET_PER_DAY = 5;
+
+// Unlike authLimiter this counts successful requests too: every one can send an email
+const forgotLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'test' ? 1000 : 10,
+  message: { error: 'Too many attempts, try again in 15 minutes' },
+});
+
+async function sendPasswordReset(email, language) {
+  const user = await findByEmail(email);
+  if (!user || user.isDemo) return;
+
+  // Per account, so nobody can flood someone else's inbox from many addresses
+  const recent = await prisma.passwordResetToken.findMany({
+    where: { userId: user.id, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+    orderBy: { createdAt: 'desc' },
+    select: { createdAt: true },
+  });
+  if (recent.length >= RESET_PER_DAY || (recent[0] && Date.now() - recent[0].createdAt < RESET_RESEND_MS)) return;
+
+  const token = crypto.randomBytes(32).toString('base64url');
+  await prisma.passwordResetToken.create({
+    data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + RESET_TTL_MS) },
+  });
+  const site = (process.env.APP_URL || 'https://calories.probooking.app').replace(/\/$/, '');
+  // After the #, so the token never reaches server logs
+  await sendEmail({ to: user.email, ...passwordResetEmail(language, `${site}/reset-password#${token}`) });
+}
+
+/** Always the same answer, sent before the lookup: neither text nor timing tells who has an account. */
+router.post('/forgot-password', forgotLimiter, async (req, res, next) => {
+  try {
+    const { email } = forgotPasswordSchema.parse(req.body);
+    if (!emailConfigured()) return res.status(503).json({ error: 'Password reset is not available right now', code: 'EMAIL_OFF' });
+    res.json({ message: 'If this email has an account, a reset link is on its way' });
+    sendPasswordReset(email, req.headers['x-language']).catch((err) => {
+      console.error('[password-reset]', err.message);
+      notifyError('Password reset email', err);
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Sets the new password, signs out every other device and signs this one in. */
+router.post('/reset-password', authLimiter, async (req, res, next) => {
+  try {
+    const { token, password } = resetPasswordSchema.parse(req.body);
+    const passwordHash = await bcrypt.hash(password, 10);
+    const userId = await prisma.$transaction(async (tx) => {
+      const reset = await tx.passwordResetToken.findUnique({ where: { tokenHash: sha256(token) } });
+      if (!reset || reset.expiresAt <= new Date()) return null;
+      // The delete is the claim: of two simultaneous requests only one removes the row
+      const { count } = await tx.passwordResetToken.deleteMany({ where: { id: reset.id } });
+      if (!count) return null;
+      await tx.passwordResetToken.deleteMany({ where: { userId: reset.userId } });
+      await tx.refreshToken.deleteMany({ where: { userId: reset.userId } });
+      await tx.user.update({ where: { id: reset.userId }, data: { passwordHash } });
+      return reset.userId;
+    });
+    if (!userId) return res.status(400).json({ error: 'This link has expired or was already used', code: 'RESET_INVALID' });
+    res.json(await createTokens(userId));
+  } catch (err) {
+    next(err);
   }
 });
 

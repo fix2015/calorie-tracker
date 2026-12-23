@@ -72,13 +72,10 @@
   },
   "register": {
     "createAccount": "Create Account",
-    "subtitle": "Set up your profile to start tracking",
-    "addPhoto": "Add photo (optional)",
     "yourName": "Your name",
     "minChars": "Min 8 characters",
     "allFieldsRequired": "All fields are required",
     "passwordMin": "Password must be at least 8 characters",
-    "selectGoal": "Please select a goal",
     "enterTargetWeight": "Please enter your target weight",
     "whatsYourGoal": "What's your goal?",
     "targetWeight": "Target Weight (kg)",
@@ -86,18 +83,16 @@
     "yourGoalWeight": "Your goal weight",
     "kgToLose": "{0} kg to lose",
     "kgToGain": "{0} kg to gain",
-    "calorieTargetWillBe": "Your daily calorie target will be",
-    "calculatedBasedOnProfile": "calculated based on your profile.",
-    "current": "Current:",
-    "target": "Target:",
-    "activity": "Activity:",
-    "goal": "Goal:",
-    "weighInNote": "We'll ask you to weigh in periodically to keep your calories on track.",
     "creating": "Creating...",
     "startTracking": "Start Tracking",
     "alreadyHaveAccount": "Already have an account?",
     "signIn": "Sign in",
-    "failed": "Registration failed"
+    "failed": "Registration failed",
+    "accountTitle": "Create your free account",
+    "changePlan": "Change",
+    "createFree": "Create free account",
+    "showPassword": "Show",
+    "hidePassword": "Hide"
   },
   "auth": {
     "continueWithApple": "Continue with Apple",
@@ -140,7 +135,7 @@
     "goal": "Goal",
     "activityLevel": "Activity Level",
     "publicProfile": "Public Profile",
-    "shareMealsPublicly": "Share your meals publicly",
+    "shareMealsPublicly": "Others can see your profile and meals, including earlier ones",
     "followersOnly": "Followers Only",
     "onlyFollowersCanSee": "Only followers can see your meals",
     "username": "Username",
@@ -215,7 +210,10 @@
     "aiAnalysis": "AI Analysis",
     "analyzingNutrition": "Analyzing your nutrition...",
     "ai": "AI",
-    "editGoal": "Edit goal"
+    "editGoal": "Edit goal",
+    "streak": "days in a row",
+    "streakDone": "You've logged today",
+    "streakKeep": "Log a meal today to keep it going"
   },
   "scan": {
     "chooseDifferentPhoto": "Choose different photo",
@@ -359,7 +357,9 @@
     "followToSee": "Follow to see their meals",
     "noMealsYet": "No meals yet",
     "meal": "meal",
-    "meals": "meals"
+    "meals": "meals",
+    "onlyYou": "Only you can see this profile.",
+    "changePrivacy": "Change"
   },
   "addMeal": {
     "title": "Add Meal",
@@ -426,6 +426,8 @@
     "placeholder": "Search for a product...",
     "noResults": "No products found",
     "tryDifferent": "Try a different search term",
+    "unavailable": "Search is unavailable right now",
+    "tryAgain": "Please try again in a moment",
     "per100g": "Per 100g",
     "perServing": "Per serving",
     "fiber": "Fiber",
@@ -477,9 +479,7 @@
     "scanStep3": "Adjust portions with + / − if needed, then tap Done",
     "scanNote": "Estimates are approximate and not medical advice.",
     "goalTitle": "Set your goal",
-    "goalBody": "We'll use it to calculate your daily calorie target. You can change it any time in Profile.",
-    "start": "Start tracking",
-    "saveFailed": "Couldn't save your goal. Please try again."
+    "firstScan": "Scan my first meal"
   },
   "reminders": {
     "title": "Reminders",
@@ -532,7 +532,8 @@
     "reason": {
       "photoScans": "You've used today's free photo scan.",
       "voiceSeconds": "Voice logging is part of Calorize Pro.",
-      "analyses": "You've used today's free AI analysis."
+      "analyses": "You've used today's free AI analysis.",
+      "mealIdeas": "Meal ideas are part of Calorize Pro."
     },
     "benefitScans": "{0} photo scans a day",
     "benefitVoice": "Log meals by voice",
@@ -564,6 +565,112 @@
     "profileUpgrade": "Upgrade",
     "profileActiveUntil": "Active until {0}",
     "profileManage": "Manage subscription",
-    "profileFree": "Free plan: {0} photo scan a day"
+    "profileFree": "Free plan: {0} photo scan a day",
+    "benefitIdeas": "Meal ideas for the calories you have left (counted with analyses)"
+  },
+  "landing": {
+    "heroTitle": "Snap your plate. See the calories.",
+    "heroBody": "Take a photo and Calorize lists each food with its grams, calories and macros. Adjust a portion if you need to, and the meal is logged.",
+    "ctaPlan": "Work out my calories",
+    "ctaNote": "Free to start. No card needed.",
+    "demoScanning": "Finding the food…",
+    "demoShare": "{0}% of a 2,000 kcal day",
+    "demoPick": "Choose a meal to scan",
+    "demoNote": "Example with approximate values.",
+    "meal": {
+      "salmon": "Salmon and rice",
+      "porridge": "Porridge",
+      "pizza": "Pizza and salad"
+    },
+    "food": {
+      "salmonFillet": "Salmon",
+      "avocado": "Avocado",
+      "rice": "Rice",
+      "tomatoes": "Tomatoes",
+      "banana": "Banana",
+      "peanutButter": "Peanut butter",
+      "oats": "Porridge",
+      "blueberries": "Blueberries",
+      "pizzaSlices": "Pizza, 2 slices",
+      "olives": "Olives",
+      "salad": "Salad"
+    },
+    "planTitle": "How much should you eat a day?",
+    "planBody": "Move the sliders and the number updates as you go.",
+    "planResult": "Your daily target",
+    "planWeeks": "About {0} weeks to reach {1} kg",
+    "planSave": "Save my plan",
+    "planSaveNote": "Create a free account and start with this target.",
+    "planDisclaimer": "An estimate from the Mifflin-St Jeor formula, not medical advice.",
+    "height": "Height",
+    "weight": "Weight",
+    "targetWeight": "Target weight",
+    "waysTitle": "Four ways to log a meal",
+    "way": {
+      "photo": {
+        "title": "Take a photo",
+        "body": "Each food gets its own row with grams and calories. Tap + or − to fix a portion."
+      },
+      "barcode": {
+        "title": "Scan a barcode",
+        "body": "Packaged food is filled in from the label data."
+      },
+      "search": {
+        "title": "Search or type it",
+        "body": "Look up a product, or enter the numbers yourself."
+      },
+      "voice": {
+        "title": "Say it",
+        "body": "“Two eggs and toast” is enough. Included in Calorize Pro."
+      }
+    },
+    "mealsTitle": "Meals on Calorize",
+    "mealsBody": "Need an idea for dinner?",
+    "mealsLink": "Browse all meals",
+    "faqTitle": "Before you start",
+    "faq": {
+      "free": {
+        "q": "Is it free?",
+        "a": "Yes. You can scan a photo every day and log meals by barcode, search or by hand without paying. Calorize Pro adds more scans a day, voice logging and meal ideas."
+      },
+      "accuracy": {
+        "q": "How accurate is a photo?",
+        "a": "It is an estimate. Sauces, oil and hidden ingredients are the hardest to see, so check the list and change anything that looks off. For packaged food, a barcode is more exact."
+      },
+      "app": {
+        "q": "Do I need to install an app?",
+        "a": "No, Calorize works in your browser. There is also an iPhone app, and one account works in both."
+      },
+      "privacy": {
+        "q": "Who can see my meals?",
+        "a": "Only you. New profiles are private. If you want to share, turn on Public Profile in Profile, for everyone or just your followers. Your weight and calorie target are never shown."
+      }
+    },
+    "iphoneApp": "iPhone app",
+    "support": "Support",
+    "language": "Language"
+  },
+  "mealIdeas": {
+    "button": "What can I eat next?",
+    "loading": "Finding meals that fit…",
+    "full": "You're at your target for today, so there is no room for another meal.",
+    "log": "Log it"
+  },
+  "reset": {
+    "forgot": "Forgot password?",
+    "title": "Reset your password",
+    "body": "Enter your email and we'll send you a link to choose a new password.",
+    "send": "Send reset link",
+    "sentTitle": "Check your email",
+    "sentBody": "If {0} has a Calorize account, a reset link is on its way. It works for 1 hour. Look in spam if you can't see it.",
+    "unavailable": "We can't send reset emails right now. Write to us and we'll help:",
+    "failed": "Something went wrong. Check your connection and try again.",
+    "backToLogin": "Back to log in",
+    "newTitle": "Choose a new password",
+    "newBody": "You'll be signed in here and signed out on your other devices.",
+    "save": "Save password",
+    "invalidTitle": "This link no longer works",
+    "invalidBody": "Reset links work once and expire after 1 hour.",
+    "newLink": "Send a new link"
   }
 }

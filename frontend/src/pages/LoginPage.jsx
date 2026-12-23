@@ -31,14 +31,10 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-            <path d="M2 17l10 5 10-5"/>
-            <path d="M2 12l10 5 10-5"/>
-          </svg>
+        <Link to="/" className="auth-logo">
+          <img src="/icons/icon-192.png" alt="" width="44" height="44" />
           <span className="auth-logo-text">{t('common.appName')}</span>
-        </div>
+        </Link>
 
         <h1 className="auth-title">{t('login.welcomeBack')}</h1>
         <p className="auth-subtitle">{t('login.subtitle')}</p>
@@ -53,6 +49,7 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -65,11 +62,13 @@ export default function LoginPage() {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               placeholder={t('login.passwordPlaceholder')}
             />
+            <Link to="/forgot-password" state={{ email }} className="auth-forgot">{t('reset.forgot')}</Link>
           </div>
 
           <button type="submit" className="btn btn-primary btn-block" disabled={loading}>

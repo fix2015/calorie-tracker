@@ -77,6 +77,7 @@ export default function ScanPage() {
   const [searchPage, setSearchPage] = useState(1);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchSearched, setSearchSearched] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [expandedProduct, setExpandedProduct] = useState(null);
   const [productViewMode, setProductViewMode] = useState({});
   const searchDebounceRef = useRef(null);
@@ -508,13 +509,14 @@ export default function ScanPage() {
     if (!q.trim() || q.trim().length < 2) return;
     setSearchLoading(true);
     setSearchSearched(true);
+    setSearchFailed(false);
     productsApi.search(q.trim(), p).then((data) => {
       if (p === 1) setSearchResults(data.products);
       else setSearchResults(prev => [...prev, ...data.products]);
       setSearchTotal(data.total);
       setSearchPage(p);
       setSearchLoading(false);
-    }).catch(() => setSearchLoading(false));
+    }).catch(() => { setSearchFailed(true); setSearchLoading(false); });
   }, []);
 
   const handleSearchInput = (e) => {
@@ -726,7 +728,7 @@ export default function ScanPage() {
               disabled={loading || (!voiceProOnly && remainingSeconds !== null && remainingSeconds <= 0 && !isRecording)}
             >
               <span className="voice-record-icon">{isRecording ? '⬛' : '🎤'}</span>
-              <span>{isRecording ? formatTime(recordingTime) : t('scan.startRecording')}</span>
+              <span className="voice-record-label">{isRecording ? formatTime(recordingTime) : t('scan.startRecording')}</span>
               {voiceProOnly && <span className="voice-pro-badge">PRO</span>}
             </button>
 
@@ -880,8 +882,8 @@ export default function ScanPage() {
 
           {searchSearched && searchResults.length === 0 && !searchLoading && (
             <div style={{ textAlign: 'center', padding: 'var(--space-2xl) 0', color: 'var(--color-text-secondary)' }}>
-              <p style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600 }}>{t('productSearch.noResults')}</p>
-              <p style={{ fontSize: 'var(--font-size-sm)' }}>{t('productSearch.tryDifferent')}</p>
+              <p style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600 }}>{t(searchFailed ? 'productSearch.unavailable' : 'productSearch.noResults')}</p>
+              <p style={{ fontSize: 'var(--font-size-sm)' }}>{t(searchFailed ? 'productSearch.tryAgain' : 'productSearch.tryDifferent')}</p>
             </div>
           )}
 

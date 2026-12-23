@@ -79,7 +79,7 @@ router.post('/photo', authenticate, aiLimiter, upload.single('photo'), async (re
     if (bodyWeight && bodyWeight >= 20 && bodyWeight <= 500) {
       user = await prisma.user.update({
         where: { id: req.userId },
-        data: { weightKg: bodyWeight, weightUpdatedAt: new Date() },
+        data: { weightKg: bodyWeight, weightUpdatedAt: new Date(), weightLogs: { create: { weightKg: bodyWeight } } },
       });
     }
 
@@ -264,16 +264,17 @@ router.post('/barcode', authenticate, async (req, res, next) => {
     }
 
     // Look up product on Open Food Facts
-    const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`);
-    const data = await response.json();
+    const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`, { headers: { 'User-Agent': 'Calorize/1.1 (https://calories.probooking.app)' }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+    const data = response && await response.json().catch(() => null);
+    if (!data) return res.status(502).json({ error: 'Product lookup is unavailable right now. Please try again.' });
 
-    if (!data || data.status !== 1 || !data.product) {
+    if (data.status !== 1 || !data.product) {
       return res.status(404).json({ error: 'Product not found' });
     }
 
     const product = data.product;
     const nutriments = product.nutriments || {};
-    const servingCount = Math.max(0.1, parseFloat(servings) || 1);
+    const servingCount = Math.min(100, Math.max(0.1, parseFloat(servings) || 1));
 
     // Get per-serving values if available, otherwise fall back to per-100g
     const servingSize = product.serving_quantity ? parseFloat(product.serving_quantity) : null;

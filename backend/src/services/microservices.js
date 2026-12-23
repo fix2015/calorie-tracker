@@ -264,7 +264,12 @@ async function toggleBlock(blockerId, blockedId) {
     method: 'POST',
     body: { blockerId, blockedId },
   });
-  if (svc) return svc;
+  if (svc) {
+    // The social service can't list a user's blocks, so mirror them for GET /public/blocked
+    if (svc.blocked) await prisma.blockedUser.createMany({ data: [{ blockerId, blockedId }], skipDuplicates: true });
+    else await prisma.blockedUser.deleteMany({ where: { blockerId, blockedId } });
+    return svc;
+  }
 
   // Prisma fallback
   const existing = await prisma.blockedUser.findUnique({

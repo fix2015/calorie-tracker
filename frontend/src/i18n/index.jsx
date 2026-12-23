@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import { translations, loadLanguage, getInitialLanguage, isSupported } from './translations';
 
 // eslint-disable-next-line react-refresh/only-export-components -- constant shared with the provider
@@ -20,12 +20,13 @@ const LanguageContext = createContext();
 export function LanguageProvider({ children }) {
   const [language, setLang] = useState(getInitialLanguage);
 
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
+
   const setLanguage = useCallback((code) => {
     if (!isSupported(code)) return;
     loadLanguage(code).then(() => {
       setLang(code);
       localStorage.setItem('appLanguage', code);
-      document.documentElement.lang = code;
     }).catch(() => { /* offline and not cached yet — keep the current language */ });
   }, []);
 

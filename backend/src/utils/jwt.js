@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
 function signAccessToken(userId) {
@@ -6,9 +7,14 @@ function signAccessToken(userId) {
   });
 }
 
+// Every refresh issues a new token, so people stay signed in unless they are away this long.
+// Not an env variable: the JWT and the stored row (routes/auth.js) must expire together.
+const REFRESH_TOKEN_DAYS = 90;
+
 function signRefreshToken(userId) {
   return jwt.sign({ userId }, process.env.JWT_REFRESH_SECRET, {
-    expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+    jwtid: crypto.randomUUID(), // two sign-ins in the same second must not share a token
+    expiresIn: `${REFRESH_TOKEN_DAYS}d`,
   });
 }
 
@@ -20,4 +26,4 @@ function verifyRefreshToken(token) {
   return jwt.verify(token, process.env.JWT_REFRESH_SECRET);
 }
 
-module.exports = { signAccessToken, signRefreshToken, verifyAccessToken, verifyRefreshToken };
+module.exports = { REFRESH_TOKEN_DAYS, signAccessToken, signRefreshToken, verifyAccessToken, verifyRefreshToken };

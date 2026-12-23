@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { publicApi } from '../services/api';
 import { useInfiniteScroll } from '../services/useInfiniteScroll';
@@ -22,7 +22,9 @@ export default function FeedPage() {
   const [selectedMeal, setSelectedMeal] = useState(null);
   const [followingSet, setFollowingSet] = useState(new Set());
 
+  const autoSwitched = useRef(false);
   const changeTab = (next) => {
+    autoSwitched.current = true;
     if (next === tab) return;
     setLoading(true);
     setMeals([]);
@@ -39,6 +41,12 @@ export default function FeedPage() {
       feedPromise,
       publicApi.suggestions().catch(() => ({ users: [] })),
     ]).then(([feedData, suggestData]) => {
+      // Nobody followed yet: open on meals to look at instead of an empty page (once; the tab still works)
+      if (tab === 'following' && feedData.meals.length === 0 && !autoSwitched.current) {
+        autoSwitched.current = true;
+        setTab('foryou');
+        return;
+      }
       setMeals(feedData.meals);
       setNextCursor(feedData.nextCursor);
       setSuggestions(suggestData.users);

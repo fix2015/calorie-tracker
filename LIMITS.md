@@ -1,23 +1,19 @@
 # Usage Limits
 
-This document tracks all rate limits and usage caps in the app. These will be used as the basis for future pricing tiers (free vs paid plans).
+This document tracks all rate limits and usage caps in the app. 
 
 ## AI Features
 
-| Feature | Limit | Window | Enforcement |
-|---------|-------|--------|-------------|
-| Photo scan (GPT-4o) | 20 requests | per hour | `express-rate-limit` per user |
-| AI suggestion | 20 requests | per hour | `express-rate-limit` per user |
-| Nutrition analysis | 10 requests | per day | `express-rate-limit` per user |
-| Voice input (Whisper + GPT) | 180 seconds (3 min) | per day | DB tracking on User model, resets daily |
+Daily caps live in `backend/src/utils/aiQuota.js` (`ai_usage` table, resets at 00:00 UTC). Everyone gets the Pro column until `AI_PAYWALL_ENABLED=true`.
 
-## Voice Input Details
+| Feature | Free per day | Pro per day |
+|---------|--------------|-------------|
+| Photo scan (GPT-4o) | 1 | 10 |
+| Voice input (Whisper + GPT-4o-mini) | not included | 180 seconds |
+| Nutrition analysis (GPT-4o-mini) | 1 | 10, shared with meal ideas |
+| Meal ideas (GPT-4o-mini) | not included | shares the 10 analyses |
 
-- **Daily limit:** 180 seconds total recording time per user per day
-- **Per-recording cap:** 60 seconds max per single recording
-- **Tracking:** `voice_seconds_used` and `voice_seconds_reset_at` columns on `users` table
-- **Reset:** Automatic on first request of the new day
-- **Backend cost:** ~$0.006/min Whisper transcription + ~$0.001 GPT-4o-mini analysis per request
+Photo, voice, suggestion and meal-idea requests also have a burst limit of 20 per hour per user, per router.
 
 ## File Uploads
 
@@ -34,10 +30,3 @@ This document tracks all rate limits and usage caps in the app. These will be us
 |-------|-------|
 | Access token expiry | 15 min (default) |
 | Refresh token expiry | 7 days (default) |
-
-## Future Pricing Considerations
-
-When implementing paid tiers, consider upgrading these limits:
-- **Free:** Current limits (20 scans/hr, 3 min voice/day)
-- **Pro:** Higher AI limits (100 scans/hr, 15 min voice/day, unlimited suggestions)
-- **Premium:** Unlimited AI usage, priority processing

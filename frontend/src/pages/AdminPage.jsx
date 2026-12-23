@@ -217,6 +217,19 @@ export default function AdminPage() {
             <StatCard label="Weight Logs" value={stats.weightLogs} />
           </div>
 
+          {stats.funnel && (
+            <>
+              <h2 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 700, marginBottom: 'var(--space-md)' }}>Sign-up funnel, last 30 days</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 'var(--space-md)', marginBottom: 'var(--space-lg)' }}>
+                <StatCard label="Saw the landing page" value={stats.funnel.landing_view || 0} />
+                <StatCard label="Used the calculator" value={stats.funnel.plan_used || 0} />
+                <StatCard label="Saved the plan" value={stats.funnel.plan_saved || 0} />
+                <StatCard label="Opened sign-up" value={stats.funnel.register_view || 0} />
+                <StatCard label="Registered" value={stats.funnel.registered || 0} />
+              </div>
+            </>
+          )}
+
           <h2 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 700, marginBottom: 'var(--space-md)' }}>AI Usage</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 'var(--space-md)', marginBottom: 'var(--space-lg)' }}>
             <StatCard label="AI Scanned" value={stats.photoAiMeals} onClick={showAiMeals} />

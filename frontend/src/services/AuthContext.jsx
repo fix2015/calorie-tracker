@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
     const token = localStorage.getItem('accessToken');
     if (token) {
       // Only an HTTP auth failure ends the session; offline (no cached profile) keeps the tokens
-      auth.me().then(setUser).catch((err) => { if (err.status) clearTokens(); }).finally(() => setLoading(false));
+      auth.me().then(setUser).catch((err) => { if (err.status === 401 || err.status === 404) clearTokens(); }).finally(() => setLoading(false));
     }
   }, [logout]);
 
@@ -39,6 +39,14 @@ export function AuthProvider({ children }) {
     const full = await auth.me();
     setUser(full);
     return { user: full, isNewUser: res.isNewUser };
+  };
+
+  // The emailed link proves who it is, so a new password also signs in (replacing any session here)
+  const resetPassword = async (token, password) => {
+    const res = await auth.resetPassword({ token, password });
+    clearTokens();
+    setTokens(res.accessToken, res.refreshToken);
+    setUser(await auth.me());
   };
 
   const register = async (data) => {
@@ -63,7 +71,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, socialLogin, register, logout, deleteAccount, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, login, socialLogin, register, resetPassword, logout, deleteAccount, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

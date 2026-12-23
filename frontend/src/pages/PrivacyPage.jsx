@@ -14,7 +14,7 @@ export default function PrivacyPage({ onClose }) {
           {t('common.back')}
         </button>
         <h1 className="page-title">Privacy Policy</h1>
-        <p className="legal-updated">Last updated: November 23, 2026</p>
+        <p className="legal-updated">Last updated: December 23, 2026</p>
 
         <section>
           <h2>Who we are</h2>
@@ -47,6 +47,10 @@ export default function PrivacyPage({ onClose }) {
             <li>Generate nutrition reports and suggestions</li>
             <li>Authenticate your account and maintain security</li>
           </ul>
+          <p>
+            New profiles are private. If you turn on Public Profile, other people can see your name, photo, bio and the
+            meals you have not hidden, including earlier ones. Your weight, goals and calorie target are never shown.
+          </p>
         </section>
 
         <section>
@@ -55,7 +59,9 @@ export default function PrivacyPage({ onClose }) {
             Food photos may be sent to OpenAI's API for nutritional analysis. Photos are processed in real-time
             and are subject to <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer">OpenAI's Privacy Policy</a>.
             We do not sell your personal data to third parties. Sign in with Apple and Google are handled by Apple and
-            Google. Our servers and storage are provided by Amazon Web Services.
+            Google. Our servers and storage are provided by Amazon Web Services. Password reset emails are sent through{' '}
+            <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend</a>, which
+            receives your email address.
           </p>
           <p>
             Calorize Pro subscriptions are paid through the App Store or Google Play; we never see your card details.
@@ -96,7 +102,7 @@ export default function PrivacyPage({ onClose }) {
           </ul>
           <p>
             Your profile includes health-related information (weight, height, goals). We use it only to calculate your
-            targets and never share it for advertising. Some providers (Amazon Web Services, OpenAI, RevenueCat) process data in
+            targets and never share it for advertising. Some providers (Amazon Web Services, OpenAI, RevenueCat, Resend) process data in
             the USA; these transfers are covered by the UK Extension to the EU–US Data Privacy Framework or the UK
             International Data Transfer Addendum. You can complain to the Information Commissioner’s Office
             (ico.org.uk, 0303 123 1113).

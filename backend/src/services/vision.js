@@ -154,6 +154,40 @@ async function getSuggestion({ goal, target, eaten, protein, carbs, fat, languag
   return response.choices[0].message.content.trim();
 }
 
+/** Clean the model's meal ideas: at most 3, valid numbers, nothing over the remaining calories (+10%). */
+function normalizeMealIdeas(result, remaining) {
+  return (Array.isArray(result?.ideas) ? result.ideas : [])
+    .filter((it) => it && typeof it.name === 'string' && it.name.trim() && num(it.calories) > 0)
+    .map((it) => ({
+      name: it.name.trim().slice(0, 100),
+      calories: Math.round(num(it.calories)),
+      proteinG: Math.round(num(it.protein_g)),
+      carbsG: Math.round(num(it.carbs_g)),
+      fatG: Math.round(num(it.fat_g)),
+    }))
+    .filter((it) => it.calories <= remaining * 1.1)
+    .slice(0, 3);
+}
+
+async function suggestMeals({ remaining, eaten, goal, language = 'en' }) {
+  const client = getProvider();
+  const perMeal = Math.min(remaining, 800);
+  const response = await client.chat.completions.create({
+    model: 'gpt-4o-mini',
+    max_tokens: 300,
+    response_format: { type: 'json_object' },
+    messages: [
+      {
+        role: 'user',
+        content: `Suggest 3 different simple meals or snacks, each at most ${perMeal} kcal, for someone whose goal is to ${goal} weight. Eaten today: P ${Math.round(eaten.proteinG)}g, C ${Math.round(eaten.carbsG)}g, F ${Math.round(eaten.fatG)}g; balance that. Everyday ingredients, one portion, names under 8 words in ${getLanguageName(language)}. Return JSON: {"ideas":[{"name","calories","protein_g","carbs_g","fat_g"}]}`,
+      },
+    ],
+  });
+  const ideas = normalizeMealIdeas(JSON.parse(response.choices[0].message.content), remaining);
+  if (!ideas.length) throw new Error('No usable meal ideas in the answer');
+  return ideas;
+}
+
 async function analyzeVoiceText(text, weightKg, language = 'en') {
   const client = getProvider();
 
@@ -199,4 +233,4 @@ async function analyzeVoiceText(text, weightKg, language = 'en') {
   };
 }
 
-module.exports = { analyzePhoto, analyzeVoiceText, transcribeAudio, getSuggestion, normalizeVisionResult };
+module.exports = { analyzePhoto, analyzeVoiceText, transcribeAudio, getSuggestion, normalizeVisionResult, suggestMeals, normalizeMealIdeas };

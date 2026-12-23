@@ -3,6 +3,7 @@ import { meals } from '../services/api';
 import { buildMealShareText, prepareShareImage, shareText } from '../services/share';
 import { photoSrc } from '../services/photoUrl';
 import { useTranslation } from '../i18n';
+import { useAuth } from '../services/AuthContext';
 
 export default function MealDetailModal({ meal, onClose, onUpdated }) {
   const { t } = useTranslation();
@@ -18,6 +19,7 @@ export default function MealDetailModal({ meal, onClose, onUpdated }) {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { user } = useAuth();
   const [mealPublic, setMealPublic] = useState(meal.isPublic !== false);
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
@@ -120,7 +122,8 @@ export default function MealDetailModal({ meal, onClose, onUpdated }) {
               </div>
             )}
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-sm)', padding: 'var(--space-sm) 0', borderTop: '1px solid var(--color-border)' }}>
+            {/* With a private profile nobody sees any meal, so there is nothing to switch */}
+            {user?.isPublic && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-sm)', padding: 'var(--space-sm) 0', borderTop: '1px solid var(--color-border)' }}>
               <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
                 {mealPublic ? t('mealDetail.visibleOnPublic') : t('mealDetail.hiddenFromPublic')}
               </span>
@@ -146,7 +149,7 @@ export default function MealDetailModal({ meal, onClose, onUpdated }) {
                 />
                 <span className="toggle-slider"></span>
               </label>
-            </div>
+            </div>}
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-sm)' }}>
               <button className="action-btn action-btn-follow" style={{ flex: '1 1 auto', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }} onClick={() => setEditing(true)}>

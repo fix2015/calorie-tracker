@@ -2,8 +2,8 @@ const { Router } = require('express');
 const rateLimit = require('express-rate-limit');
 const prisma = require('../utils/prisma');
 const { authenticate } = require('../middleware/auth');
-const { getSuggestion } = require('../services/vision');
-const { getDailyStats } = require('../utils/dailyStats');
+const vision = require('../services/vision');
+const { getDailyStats, getStreak } = require('../utils/dailyStats');
 const { getLanguageName } = require('../utils/languageName');
 const aiQuota = require('../utils/aiQuota');
 
@@ -19,6 +19,9 @@ const aiLimiter = rateLimit({
 router.get('/daily', authenticate, async (req, res, next) => {
   try {
     const dateStr = req.query.date || new Date().toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || Number.isNaN(Date.parse(dateStr))) {
+      return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
+    }
     const dayStart = new Date(`${dateStr}T00:00:00.000Z`);
     const dayEnd = new Date(`${dateStr}T23:59:59.999Z`);
 
@@ -58,7 +61,7 @@ router.get('/daily', authenticate, async (req, res, next) => {
 
 router.get('/weekly', authenticate, async (req, res, next) => {
   try {
-    const offset = parseInt(req.query.offset) || 0;
+    const offset = Math.min(Math.max(parseInt(req.query.offset) || 0, 0), 520);
     const days = await getDailyStats(req.userId, 7, offset);
 
     const user = await prisma.user.findUnique({
@@ -162,9 +165,63 @@ Meals: ${mealList}
 Give a brief analysis (3-4 short paragraphs): 1) Overall assessment 2) What's good 3) What to improve 4) Suggestion for next meal. Keep it under 150 words.`,
         },
       ],
+    }).catch(async (err) => {
+      // Failed on our side: give the reservation back
+      await aiQuota.release(user, 'analyses').catch(() => {});
+      throw err;
     });
 
     res.json({ analysis: response.choices[0].message.content.trim() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /streak — days in a row with at least one logged meal
+router.get('/streak', authenticate, async (req, res, next) => {
+  try {
+    res.json(await getStreak(req.userId));
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /meal-ideas — Calorize Pro: three meals that fit what is left of today's calories and macros.
+ * Shares the `analyses` daily cap instead of adding its own, so the most a user can cost us per day
+ * stays 10 small gpt-4o-mini calls (~$0.0003 each) whichever of the two they use.
+ */
+router.post('/meal-ideas', authenticate, aiLimiter, async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.userId } });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const overLimit = (quota, error) => res.status(429).json({
+      error, limit_reached: true, kind: 'mealIdeas', limit: quota.limit, used: quota.used, resetsAt: quota.resetsAt,
+    });
+    if (aiQuota.tierFor(user) !== 'pro') return overLimit({ limit: 0, used: 0 }, 'Meal ideas are part of Calorize Pro');
+
+    const [today] = await getDailyStats(req.userId, 1);
+    const remaining = (user.dailyCalorieTarget || 2000) - today.totals.calories;
+    if (remaining < 100) return res.json({ ideas: [], remaining });
+
+    const quota = await aiQuota.reserve(user, 'analyses');
+    if (!quota.ok) return overLimit(quota, `Daily limit reached (${quota.limit}/day). Try again tomorrow!`);
+
+    let ideas;
+    try {
+      ideas = await vision.suggestMeals({
+        remaining,
+        eaten: today.totals,
+        goal: user.goal || 'maintain',
+        language: req.headers['x-language'] || 'en',
+      });
+    } catch (err) {
+      await aiQuota.release(user, 'analyses').catch(() => {});
+      console.error('[meal-ideas]', err.message);
+      return res.status(502).json({ error: 'Could not get meal ideas. Please try again.' });
+    }
+    res.json({ ideas, remaining });
   } catch (err) {
     next(err);
   }
@@ -213,7 +270,7 @@ router.get('/suggestion', authenticate, aiLimiter, async (req, res, next) => {
     }
 
     // Call AI
-    const suggestion = await getSuggestion({
+    const suggestion = await vision.getSuggestion({
       goal: user.goal || 'maintain',
       target,
       eaten: totals.calories,

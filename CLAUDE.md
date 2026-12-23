@@ -2,122 +2,88 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Development Commands
+**Calorize** (calories.probooking.app): AI calorie tracker with a social feed. `backend/` is an Express API, `frontend/` is a React SPA that also ships as Capacitor iOS/Android apps. There is no root package.json; run npm inside each app.
 
-### Full stack with Docker
+## Commands
+
 ```bash
-docker-compose up          # starts postgres, backend (3001), frontend (5173)
+docker-compose up                                           # postgres 5432, backend 3001, frontend 5173
+docker-compose -f docker-compose.services-local.yml up      # optional microservices, 3021-3024 + postgres 5433
+
+# backend/ (cp .env.example .env first)
+npx prisma migrate dev                                      # apply/create migrations
+npm run db:seed                                             # demo@example.com / demo1234
+npm run dev                                                 # node --watch, port 3001
+NODE_ENV=test npm test                                      # all tests
+NODE_ENV=test node --test src/tests/billing.test.js         # one file
+NODE_ENV=test node --test --test-name-pattern="paywall" src/tests/ai-quota.test.js   # one test
+
+# frontend/
+npm run dev                                                 # port 5173
+npm run lint
+npm run build
+npm run cap:ios                                             # build:cap + sync + open Xcode (cap:android likewise)
 ```
 
-### Optional microservices (image, notification, messaging, social)
-```bash
-docker-compose -f docker-compose.services-local.yml up   # ports 3021-3024, separate postgres on 5433
-```
+- Tests use Node's built-in runner and need a **real migrated Postgres** at `DATABASE_URL`; most create and delete rows in it. `NODE_ENV=test` stops `src/index.js` from listening on its port, so tests can mount the app on a random one.
+- CI runs only the backend tests. Lint and the frontend build are not checked before images are built, so run them locally.
 
-### Backend (without Docker)
-```bash
-cd backend
-npm install
-npx prisma migrate dev     # apply migrations
-npm run db:seed             # seed demo data (demo@example.com / demo1234)
-npm run dev                 # starts on port 3001 (uses --watch)
-npm run db:studio           # Prisma Studio GUI
-```
+## Deployment
 
-### Frontend (without Docker)
-```bash
-cd frontend
-npm install
-npm run dev                 # Vite dev server on port 5173
-npm run build               # production build
-npm run lint                # ESLint
-```
+A push to `main` **deploys to production**: `ci.yml` (tests, then images to GHCR), then `deploy.yml` (SSH to EC2, compose project `caltrack`, plus `caltrack-svc` for the microservices). The backend container runs `prisma migrate deploy` on start. Host ports: backend 3010, frontend 3011.
 
-### Mobile (Capacitor)
-```bash
-cd frontend
-npm run cap:ios              # build + sync + open Xcode
-npm run cap:android          # build + sync + open Android Studio
-```
+Each deploy overwrites the server's `infra/.env` and `infra/backend.env` from the base64 GitHub secrets `INFRA_ENV` / `BACKEND_ENV`, so a production env change made only on the server is lost. `infra/enable-paywall.sh` shows how to update the secret.
 
-### Tests
-```bash
-cd backend && npm test                              # all tests
-cd backend && node --test src/tests/foo.test.js     # single test file
-```
-Uses Node.js built-in test runner (no framework). Test directory: `backend/src/tests/`.
+App Store / Play Store releases are driven from `../release/` (see `../CLAUDE.md`).
 
-### Production deployment
-```bash
-# See infra/ for docker-compose.prod.yml and nginx configs
-# CI/CD: .github/workflows/ci.yml builds+pushes Docker images to GHCR on main push
-#         .github/workflows/deploy.yml deploys to EC2 via SSH on successful CI
-# Node 20-alpine in Docker; health check at GET /api/health
-```
+## Backend (CommonJS, Express, Prisma)
 
-## Architecture
+Routes in `src/routes/` hold the business logic and are mounted in `src/index.js`. Zod schemas are in `src/utils/validation.js`; `errorHandler` turns a ZodError into a 400 and sends 5xx errors to the owner's Telegram (`services/telegram.js`).
 
-**Monorepo with two apps:** `backend/` (Express API) and `frontend/` (React SPA), plus optional external microservices.
+- **`/api/reports` has two routers:** `contentReports.js` (POST `/`, user moderation reports) and `reports.js` (nutrition reports).
+- **Admin** uses HTTP Basic auth from `ADMIN_USER` / `ADMIN_PASS`, not JWT, and stays locked when `ADMIN_PASS` is unset.
 
-### Backend (CommonJS, Node.js)
-- **Entry:** `src/index.js` — Express app with CORS, static uploads, route mounting. Health check at `GET /api/health`.
-- **Routes:** `src/routes/` — REST endpoints under `/api/`:
-  - `auth.js` — register, login, refresh, logout, me
-  - `meals.js` — manual/photo meal logging, list, delete
-  - `reports.js` — daily/weekly totals, AI suggestion
-  - `users.js` — profile update, follow/unfollow, block
-  - `messages.js` — conversations and direct messages
-  - `notifications.js` — notification list, mark-read
-  - `stories.js` — video stories (upload, view, 24h expiry)
-  - `public.js` — public profiles and explore feed
-  - `admin.js` — admin endpoints
-- **Services:** `src/services/vision.js` (OpenAI GPT-4o photo scanning, configurable via `AI_PROVIDER`), `s3.js` (image resize via sharp + S3 upload with local fallback), `microservices.js` (HTTP client for external microservices)
-- **Middleware:** `auth.js` (JWT verify with `authenticate()` and `optionalAuth()` variants), `upload.js` (multer — images 10MB, videos 50MB), `errorHandler.js` (catches ZodError → 400)
-- **Rate limiting:** `express-rate-limit` (in-memory, resets on restart) for bursts: auth routes, and 20 AI calls/hr per user.
-- **Daily AI caps:** `src/utils/aiQuota.js` + the `ai_usage` table (per user per UTC day) cap photo scans, voice seconds and nutrition analyses so no user costs more in OpenAI fees than a subscription pays. `LIMITS.free` / `LIMITS.pro`; everyone gets Pro limits until `AI_PAYWALL_ENABLED=true`. Over the cap → 429 with `limit_reached: true, kind, limit, used, resetsAt`. Voice is charged by Whisper's measured duration, not the app's. Photo scans use `detail: 'low'` by default (`AI_SCAN_IMAGE_DETAIL`); each scan logs an `ai_scan_cost` JSON line. `node scripts/scan-cost-eval.js <photos…>` compares cost/accuracy across detail levels.
-- **Validation:** Zod schemas in `src/utils/validation.js`, validated in route handlers
-- **Utils:** `src/utils/` — `jwt.js` (sign/verify access+refresh tokens), `calories.js` (Mifflin-St Jeor formula), `dailyStats.js` (meal aggregation), `languageName.js` (language codes → native names for GPT)
+### Microservices own the social data
+`src/services/microservices.js` calls the `service-*` repos (siblings of this one) when their `SERVICE_*_URL` is set. `serviceCall` returns `null` when a service is unset or failing, and callers degrade differently:
+- **Social** (likes, comments, follows, blocks, saves): falls back to the local Prisma tables. With the service configured, those tables are not updated, so do not query them directly in new code; go through `ms.*`.
+- **Notifications, messages, stories:** no local fallback. Reads return empty lists, and starting a conversation or uploading a story returns 503. The Prisma `Notification`, `Conversation` and `Message` models are leftovers from before the split.
 
-### Database (PostgreSQL + Prisma)
-Schema at `backend/prisma/schema.prisma`. Prisma uses `@map` to snake_case DB columns while keeping camelCase in JS. All models cascade-delete from User.
+The services store only IDs. Routes add user details from the local `User` table.
 
-Core models: User, Meal, RefreshToken, SuggestionCache
+### AI calls and Pro subscription
+- `src/services/vision.js`: gpt-4o for photos, whisper-1 + gpt-4o-mini for voice. `reports.js` calls gpt-4o-mini for suggestions. Responses follow the `X-Language` header.
+- Two limits apply: an in-memory burst limiter (20/hr) and daily caps in `src/utils/aiQuota.js` (`ai_usage` table, per UTC day), sized so a user never costs more in OpenAI fees than a subscription pays. For new paid AI calls: `reserve` before the call, `release` if it fails on our side. Over the cap → 429 with `limit_reached: true, kind, limit, used, resetsAt`, which the frontend turns into the paywall.
+- Voice is charged by Whisper's measured duration, not the app's.
+- Meal ideas (`POST /reports/meal-ideas`) are Pro-only and share the `analyses` cap, so they don't raise the worst-case cost per user.
+- Everyone gets Pro limits until `AI_PAYWALL_ENABLED=true`.
+- Photo scans use `detail: 'low'` (`AI_SCAN_IMAGE_DETAIL`) and log an `ai_scan_cost` JSON line. `node scripts/scan-cost-eval.js <photos…>` compares cost and accuracy across detail levels.
+- `POST /meals/photo` can return 200 with `needs_weight` instead of a meal when the user's weight is missing or over 7 days old.
+- **RevenueCat is the source of truth for Pro.** The app buys with our user id as `app_user_id`; `/billing/sync` and the webhook both re-read the subscriber from RevenueCat and store the expiry in `users.pro_until`. Never trust the webhook body or the SDK for the expiry.
 
-Social models: Like, Comment, CommentLike, Follow, Conversation, ConversationParticipant, Message, Notification, SavedMeal, BlockedUser
+### Rules that span files
+- Every meal create/update/delete must call `refreshDailyStat` (`utils/dailyStats.js`), which maintains the `DailyStat` totals.
+- Public meal and comment queries must go through `utils/moderation.js` (`withVisibleMeals`, `filterVisibleComments`): content with 3+ open reports is hidden. For a single meal use `canViewMeal` in `routes/public.js`, which also covers private and followers-only meals.
+- The microservices trust any ID they are given. Check ownership or membership in the route first (`requireConversation`, `requireOwnStory`).
+- The calorie formula exists twice: `backend/src/utils/calories.js` and `frontend/src/services/plan.js` (sign-up calculator). `plan-and-pro.test.js` fails if they differ.
+- New profiles are private (`isPublic: false`), but meals default to `isPublic: true`: turning a profile public shows its earlier meals too. Owners can open their own private profile at `/u/:username`; everyone else gets 404.
+- Refresh tokens last `REFRESH_TOKEN_DAYS` (`utils/jwt.js`) and are replaced on every refresh. Password reset (`/auth/forgot-password`, `/auth/reset-password`) needs `RESEND_API_KEY` and `EMAIL_FROM`, otherwise it answers 503; the token travels after `#` in the link to stay out of logs.
+- Errors without a `status` reach the client as a generic message; set `err.status` to show your own.
+- `isDemo` users are labelled sample accounts (`scripts/seedDemo.js`). They cannot be followed or messaged; include `isDemo` in user selects so the UI can badge them.
+- `TERMS_VERSION` is duplicated in `backend/src/utils/terms.js` and `frontend/src/services/terms.js`. Bump both; users must then accept again.
+- Uploads: multer to disk → `uploadImage` in `services/s3.js`, which returns an S3 URL, or `null` when S3 is not configured (use `/uploads/<file>` then). It deletes the local file after an S3 upload, so run AI analysis first.
 
-Tracking models: WeightLog, DailyStat
+## Frontend (React 19, Vite, plain CSS)
 
-Enums: Gender, ActivityLevel, Goal, MealSource. Unique constraints enforce one-per-pair for likes, follows, saves, and blocks.
+- **API:** everything goes through `src/services/api.js` (JWT refresh on 401, shared by parallel requests because refresh tokens are single-use; errors carry `status` and `data`). `VITE_API_URL` defaults to `http://localhost:3001/api`.
+- **Global UI** is mounted once in `App.jsx` and triggered through small event buses: `openPaywall(reason)` from `services/paywall.js`, toasts from `services/toast.js`.
+- **Post-login gates** (onboarding, finish profile, terms) are rendered by `ProtectedLayout`. Signed-out users see `LandingPage` at `/` and are sent to `/login` from other protected routes.
+- **Sign-up funnel:** landing calculator → `savePlan` (sessionStorage) → `/register` (account step only) or Apple/Google → `FinishProfile` prefilled from the plan → onboarding → `/scan`. Steps are counted by `services/funnel.js`; totals are on the admin overview.
+- **i18n:** `t('section.key', arg0)` with `{0}` placeholders. Add every new string to all six files in `src/i18n/locales/` (en, uk, es, fr, de, pl); missing keys fall back to English. A new language also needs `i18n/translations.js`, `i18n/index.jsx` and the backend's `utils/languageName.js`.
+- **Offline:** `withCache` (`offlineCache.js`) replays the last API response from localStorage on network errors, `scanQueue.js` queues photo scans in IndexedDB, and `src/sw.js` caches the app shell. `sw.js` is a template: `vite.config.js` replaces its constants by exact string match. It is not registered in Capacitor or on localhost.
+- **Styling:** `src/styles/theme.css`, plus `landing.css` for the landing page and plan controls. Use `--color-primary-strong` behind white text; `--color-primary` is too light for it.
 
-### API Patterns
-- **Auth:** JWT access tokens (default 15m) + refresh tokens (default 7d). `optionalAuth()` middleware used on public endpoints.
-- **Pagination:** Cursor-based on most list endpoints (feed, explore, followers). Configurable `limit` param with defaults (12 for meals, 10 for users).
-- **File uploads:** Multer to disk → sharp resize → S3 (or local `uploads/` fallback). Client-side resize in `frontend/src/services/imageResize.js` before upload.
-
-### Frontend (React 19, Vite 8, ES modules)
-- **Routing:** React Router v7 in `App.jsx`. Protected routes use `<ProtectedLayout>` with `<Outlet>`. Public routes (`/login`, `/register`) redirect authenticated users to `/`. `/explore` works for both auth'd and anonymous users.
-- **i18n:** Custom context-based system in `src/i18n/`. Supports en, uk, es, fr, de, pl. Locale JSON files in `src/i18n/locales/`. Uses `LanguageProvider` wrapper, localStorage key `appLanguage`, and sends `X-Language` header on API requests.
-- **Auth state:** `services/AuthContext.jsx` — React context with auto-refresh on mount. Tokens stored in localStorage.
-- **API client:** `services/api.js` — fetch wrapper with automatic JWT refresh on 401
-- **Pages:** Dashboard (calorie ring + meal list), Scan (camera/upload → AI), Reports (Recharts), Profile, Explore, Feed, Messages, Notifications, Saved, Admin, PublicProfile
-- **Components:** `components/` — AddMealModal, MealDetailModal, MealGrid, Navbar, TopBar, StoryRing, FeedCard, AvatarUpload, FollowListModal
-- **Styling:** Plain CSS in `styles/` directory, no CSS framework
-- **Other services:** `imageResize.js` (client-side resize before upload), `macroCalc.js`, `notifications.js` (push notifications), `share.js`, `photoUrl.js`, `useInfiniteScroll.js`
-
-### Mobile (Capacitor)
-Capacitor 8 wraps the Vite SPA for iOS/Android (`frontend/capacitor.config.json`, app ID: `com.calorietracker.app`). Build flow: `npm run build:cap` → `npx cap sync` → open in Xcode/Android Studio.
-
-### Microservices (optional, external repos)
-Configured in `docker-compose.services-local.yml`. The backend communicates with these via `src/services/microservices.js`:
-- `service-image` (port 3021) — image processing
-- `service-notification` (port 3022) — push notifications
-- `service-messaging` (port 3023) — messaging
-- `service-social` (port 3024) — social features
-
-Each microservice has its own database; all share a postgres instance on port 5433 with databases initialized via `infra/init-services-db.sql`.
-
-### Key env vars
-- `VITE_API_URL` — frontend API base (default `http://localhost:3001/api`)
-- `VITE_BASE_PATH` — frontend route basename (used for subdirectory deploys)
-- Backend vars in `backend/.env.example`: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, OPENAI_API_KEY, AI_PROVIDER
-- S3 vars (optional — falls back to local `uploads/`): AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, S3_BUCKET_NAME
+### Capacitor
+- App ID `app.probooking.calorize`. `build:cap` uses `.env.capacitor`, which points at the **production API**.
+- `ios/social-login.generated.xcconfig` is generated by `scripts/native-social-config.mjs`; do not edit or commit it.
+- Purchases work only in the native apps. For paywall UI work on the web, run the dev server with `VITE_STORE_MOCK=1`.
+- The App Review walkthrough video is an XCUITest in `ios/App/AppUITests/` (skill `record-review-video`).
