@@ -4,6 +4,7 @@ export const COMPANY = {
   number: '14489053',
   address: '60 Stonelea Road, Hemel Hempstead, England, HP3 9JZ',
   email: 'frontendappdevelopment@gmail.com',
+  ico: 'ZC320397', // ICO data protection register (public)
 };
 
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6819706002';

@@ -4,7 +4,8 @@ const { authenticate } = require('../middleware/auth');
 const { updateProfileSchema } = require('../utils/validation');
 const { computeDailyCalorieTarget } = require('../utils/calories');
 const { upload } = require('../middleware/upload');
-const { uploadImage } = require('../services/s3');
+const { uploadImage, deleteStoredFile } = require('../services/s3');
+const { collectUserFileUrls, purgeUserMedia } = require('../services/accountCleanup');
 const { revokeAppleToken, decryptSecret } = require('../services/socialAuth');
 
 const router = Router();
@@ -73,10 +74,12 @@ router.post('/avatar', authenticate, upload.single('avatar'), async (req, res, n
     const s3Url = await uploadImage(req.file.path, { maxWidth: 256, maxHeight: 256, cover: true });
     const avatarUrl = s3Url || `/uploads/${req.file.filename}`;
 
+    const previous = await prisma.user.findUnique({ where: { id: req.userId }, select: { avatarUrl: true } });
     await prisma.user.update({
       where: { id: req.userId },
       data: { avatarUrl },
     });
+    if (previous && previous.avatarUrl && previous.avatarUrl !== avatarUrl) deleteStoredFile(previous.avatarUrl);
 
     res.json({ avatarUrl });
   } catch (err) {
@@ -98,7 +101,10 @@ router.delete('/me', authenticate, async (req, res, next) => {
       }
     }
 
+    const fileUrls = await collectUserFileUrls(prisma, req.userId);
     await prisma.user.delete({ where: { id: req.userId } });
+    // Stored photos, story videos and notifications go too; never blocks the deletion
+    await purgeUserMedia(req.userId, fileUrls);
     res.json({ message: 'Account deleted' });
   } catch (err) {
     next(err);

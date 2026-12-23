@@ -21,7 +21,7 @@ export default function PrivacyPage({ onClose }) {
           <p>
             Calorize is run by {COMPANY.name}, the data controller for your personal data: a company
             registered in England and Wales, company number {COMPANY.number}, registered office{' '}
-            {COMPANY.address}. Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+            {COMPANY.address}. ICO registration number {COMPANY.ico}. Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
           </p>
         </section>
 
@@ -47,21 +47,23 @@ export default function PrivacyPage({ onClose }) {
             <li>Generate nutrition reports and suggestions</li>
             <li>Authenticate your account and maintain security</li>
           </ul>
-          <p>
-            New profiles are private. If you turn on Public Profile, other people can see your name, photo, bio and the
-            meals you have not hidden, including earlier ones. Your weight, goals and calorie target are never shown.
-          </p>
         </section>
 
         <section>
           <h2>3. Third-Party Services</h2>
           <p>
-            Food photos may be sent to OpenAI's API for nutritional analysis. Photos are processed in real-time
-            and are subject to <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer">OpenAI's Privacy Policy</a>.
+            Food photos, voice recordings and meal descriptions you submit, and your daily totals and goals when you
+            ask for a suggestion, are sent to OpenAI to estimate nutrition. OpenAI does not use API data to train its
+            models; see <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer">OpenAI's Privacy Policy</a>.
+            Barcodes you scan are looked up in Open Food Facts; no personal data is sent.
             We do not sell your personal data to third parties. Sign in with Apple and Google are handled by Apple and
             Google. Our servers and storage are provided by Amazon Web Services. Password reset emails are sent through{' '}
             <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend</a>, which
             receives your email address.
+          </p>
+          <p>
+            We receive internal alerts (for example that a new account was created, or a content report) through
+            Telegram; these contain no meal or health data.
           </p>
           <p>
             Calorize Pro subscriptions are paid through the App Store or Google Play; we never see your card details.
@@ -74,9 +76,8 @@ export default function PrivacyPage({ onClose }) {
         <section>
           <h2>4. Data Storage and Security</h2>
           <p>
-            Your account and meal data are stored in a PostgreSQL database on Amazon Web Services servers in the USA
-            (us-east-1), and meal photos on Amazon S3 in the EU (Frankfurt). Passwords are hashed using bcrypt.
-            Authentication tokens are stored securely and expire automatically. We implement reasonable
+            Your data is stored on Amazon Web Services servers in the USA and the EU, and passwords are stored only
+            in hashed form. Authentication tokens are stored securely and expire automatically. We implement reasonable
             security measures, but no system is completely secure.
           </p>
         </section>
@@ -85,18 +86,30 @@ export default function PrivacyPage({ onClose }) {
           <h2>5. Data Retention and Deletion</h2>
           <p>
             Your data is retained as long as your account is active. You can delete your account at any time
-            from the Profile page, which permanently removes all your data including meals, photos, and
-            personal information. This action cannot be undone.
+            from the Profile page. Deleting your account removes your account, meals, photos, videos and profile
+            from our servers. Direct messages and comments you sent to other people are not removed automatically;
+            email us and we will delete them. This action cannot be undone.
           </p>
         </section>
 
         <section>
-          <h2>6. Your Rights</h2>
+          <h2>6. Social Features</h2>
+          <p>Calorize has optional social features:</p>
+          <ul>
+            <li>Your profile is private by default. Other users can see your public profile only if you turn it on, and then the meals you have not hidden (including earlier ones), and your comments, likes and follows.</li>
+            <li>Direct messages are stored on our servers so we can deliver them.</li>
+            <li>Stories disappear after 24 hours.</li>
+            <li>You can report a meal, comment, profile or conversation, and block a user, from its menu. We review reports within 24 hours.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>7. Your Rights</h2>
           <p>You have the right to:</p>
           <ul>
             <li>Access and update your personal information via the Profile page</li>
-            <li>Delete your account and all associated data</li>
-            <li>Export your meal data through the Reports feature</li>
+            <li>Delete your account and your data (see section 5)</li>
+            <li>Ask us by email for a copy of your data.</li>
             <li>Ask us for a copy of your data, or to correct, restrict or stop using it, by emailing{' '}
               <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
           </ul>
@@ -110,7 +123,7 @@ export default function PrivacyPage({ onClose }) {
         </section>
 
         <section>
-          <h2>7. Cookies</h2>
+          <h2>8. Cookies</h2>
           <p>
             The Service uses local storage to maintain authentication tokens. We do not use tracking cookies
             or third-party analytics.
@@ -118,7 +131,7 @@ export default function PrivacyPage({ onClose }) {
         </section>
 
         <section>
-          <h2>8. Changes to This Policy</h2>
+          <h2>9. Changes to This Policy</h2>
           <p>
             We may update this Privacy Policy from time to time. Changes will be reflected by the "Last updated"
             date at the top of this page.
