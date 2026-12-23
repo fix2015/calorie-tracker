@@ -55,10 +55,10 @@ export default function PlanFields({ plan, onChange, idPrefix = 'plan-' }) {
       <Choice label={t('profile.gender')} name={`${idPrefix}gender`} value={plan.gender} onChange={set('gender')}
         options={['female', 'male', 'other'].map((v) => ({ value: v, label: t(`profile.${v}`) }))} />
       <Slider id={`${idPrefix}age`} label={t('profile.age')} value={plan.age} min={16} max={100} onChange={set('age')} />
-      <Slider id={`${idPrefix}height`} label={t('landing.height')} unit="cm" value={plan.heightCm} min={130} max={220} onChange={set('heightCm')} />
-      <Slider id={`${idPrefix}weight`} label={t('landing.weight')} unit="kg" value={plan.weightKg} min={35} max={200} onChange={set('weightKg')} />
+      <Slider id={`${idPrefix}height`} label={t('landing.height')} unit={t('unit.cm')} value={plan.heightCm} min={130} max={220} onChange={set('heightCm')} />
+      <Slider id={`${idPrefix}weight`} label={t('landing.weight')} unit={t('unit.kg')} value={plan.weightKg} min={35} max={200} onChange={set('weightKg')} />
       {plan.goal !== 'maintain' && (
-        <Slider id={`${idPrefix}target`} label={t('landing.targetWeight')} unit="kg" value={plan.targetWeightKg} min={35} max={200} onChange={set('targetWeightKg')} />
+        <Slider id={`${idPrefix}target`} label={t('landing.targetWeight')} unit={t('unit.kg')} value={plan.targetWeightKg} min={35} max={200} onChange={set('targetWeightKg')} />
       )}
       <div className="form-group">
         <label htmlFor={`${idPrefix}activity`}>{t('register.activityLevel')}</label>

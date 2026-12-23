@@ -17,9 +17,9 @@ export default function PlanResult({ plan, children }) {
       <p className="plan-kcal" aria-live="polite"><strong>{shown.toLocaleString(language)}</strong> {t('common.kcal')}</p>
       {macros && (
         <dl>
-          <div className="macro-protein"><dt>{t('common.protein')}</dt><dd>{macros.proteinG} g</dd></div>
-          <div className="macro-carbs"><dt>{t('common.carbs')}</dt><dd>{macros.carbsG} g</dd></div>
-          <div className="macro-fat"><dt>{t('common.fat')}</dt><dd>{macros.fatG} g</dd></div>
+          <div className="macro-protein"><dt>{t('common.protein')}</dt><dd>{macros.proteinG} {t('unit.g')}</dd></div>
+          <div className="macro-carbs"><dt>{t('common.carbs')}</dt><dd>{macros.carbsG} {t('unit.g')}</dd></div>
+          <div className="macro-fat"><dt>{t('common.fat')}</dt><dd>{macros.fatG} {t('unit.g')}</dd></div>
         </dl>
       )}
       {weeks && <p className="plan-weeks">{t('landing.planWeeks', weeks, plan.targetWeightKg)}</p>}

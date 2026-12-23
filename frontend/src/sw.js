@@ -7,7 +7,7 @@
  *
  * Strategies:
  *   - navigations    network-first; on failure (offline, 5xx, or no answer within a few seconds)
- *                    the cached index.html (app shell). Every successful navigation refreshes it.
+ *                    the cached app.html (empty app shell, precached with this build's chunks).
  *   - /assets/*      cache-first (Vite hashes the file names, so a cached copy is never stale)
  *   - /uploads/*     network-first, cached copy when offline
  *   - other static   stale-while-revalidate (manifest, icons)
@@ -17,7 +17,7 @@ const BUILD_ID = 'dev';
 const BASE = '/';
 const PRECACHE_ASSETS = [];
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL_CACHE = `calorie-tracker-shell-${VERSION}`;
 const ASSET_CACHE = `calorie-tracker-assets-${VERSION}`;
 const RUNTIME_CACHE = `calorie-tracker-runtime-${VERSION}`;
@@ -26,7 +26,7 @@ const CURRENT_CACHES = [SHELL_CACHE, ASSET_CACHE, RUNTIME_CACHE];
 const NAVIGATION_TIMEOUT_MS = 4000;
 
 const abs = (path) => new URL(path, self.location.origin).href;
-const SHELL_URL = abs(`${BASE}index.html`);
+const SHELL_URL = abs(`${BASE}app.html`);
 const ASSETS_PREFIX = `${BASE}assets/`;
 const API_PREFIX = '/api/';
 const UPLOADS_PREFIX = '/uploads/';
@@ -35,8 +35,6 @@ const SHELL_EXTRAS = ['manifest.json', 'favicon.png', 'favicon.svg'].map((p) => 
 // Hashed files and the shell don't vary per request; servers add `Vary: Origin` / `Accept-Encoding`,
 // which would otherwise make module-script requests (which carry Origin) miss the cache.
 const MATCH = { ignoreVary: true };
-
-const isHtml = (res) => (res.headers.get('content-type') || '').includes('text/html');
 
 async function precacheAssets() {
   const cache = await caches.open(ASSET_CACHE);
@@ -58,7 +56,7 @@ async function precacheShell() {
 }
 
 self.addEventListener('install', (event) => {
-  // Chunks first, then the index.html that references them.
+  // Chunks first, then the app.html that references them.
   event.waitUntil(precacheAssets().then(precacheShell));
   self.skipWaiting();
 });
@@ -140,13 +138,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     if (url.pathname.startsWith(UPLOADS_PREFIX)) return;
     const network = fetch(request);
-    // Keep the shell fresh: every successful HTML navigation replaces the cached index.html.
-    event.waitUntil(network.then(async (res) => {
-      if (res.ok && !res.redirected && isHtml(res)) {
-        const cache = await caches.open(SHELL_CACHE);
-        await cache.put(SHELL_URL, res.clone());
-      }
-    }).catch(() => {}));
+    network.catch(() => {}); // handled in handleNavigation; no "unhandled rejection" after a timeout
     event.respondWith(handleNavigation(network));
     return;
   }

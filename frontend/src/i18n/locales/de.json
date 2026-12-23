@@ -672,5 +672,51 @@
     "invalidTitle": "Dieser Link funktioniert nicht mehr",
     "invalidBody": "Links funktionieren einmal und laufen nach 1 Stunde ab.",
     "newLink": "Neuen Link senden"
+  },
+  "unit": {
+    "g": "g",
+    "kg": "kg",
+    "cm": "cm"
+  },
+  "seo": {
+    "homeTitle": "Calorize: Kalorienzähler per Foto",
+    "homeDescription": "Fotografiere deine Mahlzeit und sieh Kalorien, Eiweiß, Kohlenhydrate und Fett. Berechne dein Tagesziel und starte kostenlos.",
+    "calcTitle": "Kalorienrechner: täglichen Kalorienbedarf berechnen",
+    "calcDescription": "Kostenloser Kalorienrechner. Gib Alter, Größe, Gewicht und Aktivität ein und sieh Kalorien und Makros zum Abnehmen, Halten oder Zunehmen."
+  },
+  "calc": {
+    "title": "Kalorienrechner",
+    "intro": "Finde heraus, wie viele Kalorien du am Tag brauchst, um abzunehmen, dein Gewicht zu halten oder zuzunehmen. Das Ergebnis zeigt auch Eiweiß, Kohlenhydrate und Fett.",
+    "howTitle": "So funktioniert die Berechnung",
+    "howBase": "Zuerst kommt der Grundumsatz: die Kalorien, die dein Körper in völliger Ruhe verbraucht. Wir nutzen die Mifflin-St.-Jeor-Formel:",
+    "formula": "10 × Gewicht (kg) + 6,25 × Größe (cm) − 5 × Alter {0}",
+    "howActivity": "Dann multiplizieren wir ihn mit deiner Aktivität: von 1,2 für einen überwiegend sitzenden Tag bis 1,9 für körperliche Arbeit plus Training. Das ergibt die Kalorien, die dein Gewicht halten.",
+    "howGoal": "Zum Abnehmen ziehen wir 500 kcal am Tag ab, zum Zunehmen kommen 300 dazu. Beim Abnehmen setzen wir kein Ziel unter 1.200 kcal für Frauen und 1.500 für Männer, außer du brauchst schon zum Halten weniger.",
+    "tableTitle": "Tägliche Kalorien, um das Gewicht zu halten",
+    "tableBody": "Beispiele mit 35 Jahren, in kcal. Für deine Werte nutze den Rechner oben.",
+    "table": {
+      "female": "Frauen, 165 cm",
+      "male": "Männer, 178 cm"
+    },
+    "faqTitle": "Häufige Fragen",
+    "faq": {
+      "deficit": {
+        "q": "Was ist ein Kaloriendefizit?",
+        "a": "Du isst weniger Kalorien, als dein Körper verbraucht. Die Differenz holt er aus seinen Reserven, und das Gewicht sinkt mit der Zeit."
+      },
+      "fast": {
+        "q": "Wie schnell nehme ich ab?",
+        "a": "Ein Defizit von 500 kcal am Tag entspricht anfangs etwa 0,4 bis 0,5 kg pro Woche. Später geht es meist langsamer, weil ein leichterer Körper weniger Energie braucht."
+      },
+      "accuracy": {
+        "q": "Wie genau ist das Ergebnis?",
+        "a": "Es ist ein Ausgangspunkt. Der echte Bedarf unterscheidet sich auch bei gleicher Größe. Halte das Ziel zwei bis drei Wochen ein, beobachte dein Gewicht und passe an."
+      },
+      "update": {
+        "q": "Wann sollte ich neu rechnen?",
+        "a": "Nach jeweils 3 bis 5 kg Veränderung oder wenn sich deine Aktivität ändert. In Calorize passt sich das Ziel an, wenn du ein neues Gewicht einträgst."
+      }
+    },
+    "care": "Der Rechner ist für gesunde Erwachsene. Bist du unter 18, schwanger, stillst du, hast du eine Erkrankung oder hattest du eine Essstörung, frage bitte ärztlich oder in einer Ernährungsberatung nach."
   }
 }

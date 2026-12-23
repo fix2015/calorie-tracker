@@ -672,5 +672,51 @@
     "invalidTitle": "This link no longer works",
     "invalidBody": "Reset links work once and expire after 1 hour.",
     "newLink": "Send a new link"
+  },
+  "unit": {
+    "g": "g",
+    "kg": "kg",
+    "cm": "cm"
+  },
+  "seo": {
+    "homeTitle": "Calorize: calorie counter from a photo of your meal",
+    "homeDescription": "Take a photo of your meal and see its calories, protein, carbs and fat. Work out your daily calorie target and start tracking for free.",
+    "calcTitle": "Calorie calculator: how much should you eat a day?",
+    "calcDescription": "Free calorie calculator. Enter your age, height, weight and activity to see your daily calories and macros to lose, maintain or gain weight."
+  },
+  "calc": {
+    "title": "Calorie calculator",
+    "intro": "Find out how many calories a day you need to lose, maintain or gain weight. The result also shows protein, carbs and fat.",
+    "howTitle": "How the calculation works",
+    "howBase": "First comes your basal metabolic rate (BMR): the calories your body uses at complete rest. We use the Mifflin-St Jeor equation:",
+    "formula": "10 × weight (kg) + 6.25 × height (cm) − 5 × age {0}",
+    "howActivity": "Then we multiply it by your activity: from 1.2 for a day spent mostly sitting to 1.9 for a physical job plus exercise. That gives the calories that keep your weight steady.",
+    "howGoal": "To lose weight we take away 500 kcal a day, and to gain weight we add 300. For weight loss we don't set a target below 1,200 kcal for women or 1,500 for men, unless you need less than that just to keep your weight.",
+    "tableTitle": "Daily calories to maintain your weight",
+    "tableBody": "Examples at age 35, in kcal. Use the calculator above for your own numbers.",
+    "table": {
+      "female": "Women, 165 cm",
+      "male": "Men, 178 cm"
+    },
+    "faqTitle": "Common questions",
+    "faq": {
+      "deficit": {
+        "q": "What is a calorie deficit?",
+        "a": "Eating fewer calories than your body uses. It covers the difference from its reserves, so weight goes down over time."
+      },
+      "fast": {
+        "q": "How fast will I lose weight?",
+        "a": "A deficit of 500 kcal a day is roughly 0.4 to 0.5 kg a week at the start. It usually slows down later, because a lighter body needs less energy."
+      },
+      "accuracy": {
+        "q": "How accurate is the result?",
+        "a": "It is a starting point. Real needs differ between people of the same size, so follow the target for two or three weeks, watch your weight and adjust."
+      },
+      "update": {
+        "q": "When should I calculate again?",
+        "a": "After every 3 to 5 kg of change, or when your activity changes. In Calorize the target updates when you enter a new weight."
+      }
+    },
+    "care": "The calculator is for healthy adults. If you are under 18, pregnant or breastfeeding, have a medical condition or a history of an eating disorder, ask a doctor or dietitian instead."
   }
 }

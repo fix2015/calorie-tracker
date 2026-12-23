@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export const prefersReducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Animates a number towards `value`; jumps straight to it when the user prefers reduced motion. */
 export function useCountUp(value, duration = 450) {

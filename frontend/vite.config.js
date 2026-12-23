@@ -48,6 +48,7 @@ function serviceWorkerPlugin() {
 }
 
 export default defineConfig({
+  build: { manifest: !process.env.CAPACITOR }, // read (and removed) by scripts/prerender.mjs
   plugins: [react(), serviceWorkerPlugin()],
   base: process.env.CAPACITOR ? '/' : (process.env.VITE_BASE_PATH || '/'),
 })

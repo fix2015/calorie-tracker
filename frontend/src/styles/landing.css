@@ -24,7 +24,7 @@
   padding: calc(14px + env(safe-area-inset-top, 0px)) max(20px, calc((100vw - 1120px) / 2)) 14px;
 }
 .landing-brand img, .register-card .auth-logo img { border-radius: 24%; clip-path: inset(6% round 22%); }
-.landing-brand { display: flex; align-items: center; gap: 10px; font: 700 1.25rem var(--display); }
+.landing-brand { color: inherit; display: flex; align-items: center; gap: 10px; font: 700 1.25rem var(--display); }
 .landing-header nav { display: flex; align-items: center; gap: 4px; }
 .landing-login { padding: 10px 14px; color: var(--ink); font-weight: 600; }
 .landing-header .btn { border-radius: var(--radius-full); padding-inline: 18px; }
@@ -133,7 +133,26 @@
   padding: 20px max(20px, calc((100vw - 1120px) / 2)) calc(28px + env(safe-area-inset-bottom, 0px)); font-size: 0.9375rem;
 }
 .landing-footer a { padding: 10px 0; color: var(--ink); }
-.landing-footer select { min-height: 44px; margin-left: auto; padding: 0 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; font: inherit; color: inherit; }
+.landing-languages { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 20px; }
+.landing-languages a[aria-current] { font-weight: 700; }
+
+/* Calculator page */
+.calc-page h1 { font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem); }
+.landing main > .calc-top { padding-top: 40px; }
+.landing main > .calc-text { background: var(--ink); color: #fff; }
+.calc-text p, .calc-text ul { max-width: 68ch; margin-top: 16px; color: #D3E5D3; }
+.calc-text ul { padding-left: 20px; }
+.calc-text li + li { margin-top: 6px; }
+.calc-text strong { color: #fff; }
+.calc-table { overflow-x: auto; margin-top: 32px; max-width: 860px; }
+.calc-table:focus-visible { outline: 3px solid var(--color-primary-strong); outline-offset: 4px; }
+.calc-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.calc-table caption { padding-bottom: 8px; text-align: left; font-weight: 600; }
+.calc-table th, .calc-table td { padding: 12px 14px; border-bottom: 1px solid var(--color-border); text-align: right; }
+.calc-table th:first-child { text-align: left; white-space: nowrap; }
+.calc-table thead th { font-size: 0.875rem; font-weight: 600; color: #3D5745; vertical-align: bottom; }
+.landing main > .calc-tables + .landing-faq { padding-top: 0; }
+.landing-faq .calc-care { margin-top: 28px; max-width: 68ch; font-size: 0.9375rem; color: #3D5745; }
 
 /* Register */
 .auth-logo img { display: block; }

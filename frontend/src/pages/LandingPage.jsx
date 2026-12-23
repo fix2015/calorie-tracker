@@ -4,21 +4,24 @@ import { Capacitor } from '@capacitor/core';
 import PlateScanDemo from '../components/PlateScanDemo';
 import PlanFields from '../components/PlanFields';
 import PlanResult from '../components/PlanResult';
+import { SiteFooter, SiteHeader } from '../components/SiteChrome';
 import SampleBadge from '../components/SampleBadge';
 import { publicApi } from '../services/api';
 import { photoSrc } from '../services/photoUrl';
 import { trackStep } from '../services/funnel';
 import { DEFAULT_PLAN, readPlan, savePlan } from '../services/plan';
-import { APP_STORE_URL } from '../config/company';
-import { useTranslation, LANGUAGES } from '../i18n';
+import { CALCULATOR_PATHS, HOME_PATHS } from '../services/locales';
+import { useTranslation } from '../i18n';
 import '../styles/landing.css';
 
+// The apps have a single home URL; only the language changes
+const NATIVE_HOME = Object.fromEntries(Object.keys(HOME_PATHS).map((lang) => [lang, '/']));
 const WAYS = ['photo', 'barcode', 'search', 'voice'];
 const QUESTIONS = ['free', 'accuracy', 'app', 'privacy'];
 
 /** Home page for signed-out visitors: scan demo, calorie calculator, then sign-up with the plan filled in. */
 export default function LandingPage() {
-  const { t, language, setLanguage } = useTranslation();
+  const { t, language } = useTranslation();
   const navigate = useNavigate();
   const [plan, setPlan] = useState(() => readPlan() || DEFAULT_PLAN);
   const [meals, setMeals] = useState([]);
@@ -44,13 +47,7 @@ export default function LandingPage() {
 
   return (
     <div className="landing">
-      <header className="landing-header">
-        <span className="landing-brand"><img src="/icons/icon-192.png" alt="" width="36" height="36" />{t('common.appName')}</span>
-        <nav>
-          <Link to="/login" className="landing-login">{t('common.logIn')}</Link>
-          <Link to="/register" className="btn btn-primary">{t('common.signUp')}</Link>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main>
         <section className="landing-hero">
@@ -65,7 +62,7 @@ export default function LandingPage() {
 
         <section className="landing-plan" id="plan" aria-labelledby="plan-title">
           <h2 id="plan-title">{t('landing.planTitle')}</h2>
-          <p className="landing-lead">{t('landing.planBody')}</p>
+          <p className="landing-lead">{t('landing.planBody')} <Link to={CALCULATOR_PATHS[language]}>{t('calc.howTitle')}</Link></p>
           <div className="landing-plan-grid">
             <PlanFields plan={plan} onChange={changePlan} />
             <PlanResult plan={plan}>
@@ -115,16 +112,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="landing-footer">
-        {!native && <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">{t('landing.iphoneApp')}</a>}
-        <Link to="/explore">{t('nav.discover')}</Link>
-        <Link to="/terms">{t('terms.title')}</Link>
-        <Link to="/privacy">{t('privacy.title')}</Link>
-        {!native && <a href="/support/">{t('landing.support')}</a>}
-        <select value={language} onChange={(e) => setLanguage(e.target.value)} aria-label={t('landing.language')}>
-          {Object.entries(LANGUAGES).map(([code, l]) => <option key={code} value={code}>{l.nativeName}</option>)}
-        </select>
-      </footer>
+      <SiteFooter paths={native ? NATIVE_HOME : HOME_PATHS} />
     </div>
   );
 }

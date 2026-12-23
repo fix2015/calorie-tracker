@@ -2,6 +2,7 @@
 // fetched on demand so first load only downloads the language actually in use.
 import en from './locales/en.json';
 import { detectBrowserLanguage } from './detectLanguage';
+import { pathLanguage } from '../services/locales';
 
 const loaders = {
   uk: () => import('./locales/uk.json'),
@@ -21,8 +22,20 @@ export async function loadLanguage(code) {
   translations[code] = mod.default || mod;
 }
 
+/** A string in `language`, falling back to English and then to the key itself. */
+export function translate(language, key) {
+  const find = (obj) => key.split('.').reduce((acc, part) => acc?.[part], obj);
+  return find(translations[language]) ?? find(translations.en) ?? key;
+}
+
 export function getInitialLanguage() {
   try {
+    // A page written in one language (/uk, /de/kalorienrechner) keeps it, except for signed-in users
+    const fromUrl = !localStorage.getItem('accessToken') && pathLanguage(window.location.pathname);
+    if (fromUrl) {
+      if (!localStorage.getItem('appLanguage')) localStorage.setItem('appLanguage', fromUrl);
+      return fromUrl;
+    }
     const stored = localStorage.getItem('appLanguage');
     if (stored && isSupported(stored)) return stored;
     const detected = detectBrowserLanguage();

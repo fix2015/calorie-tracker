@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { AuthProvider, useAuth } from './services/AuthContext';
 import { LanguageProvider, useTranslation } from './i18n';
 import Navbar from './components/Navbar';
@@ -16,10 +16,14 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import FeedPage from './pages/FeedPage';
+import { lazyPage } from './services/lazyPage';
+import { CALCULATOR_PATHS, HOME_PATHS, isCalculatorPath, isMarketingPath } from './services/locales';
+import { PAGES } from './services/seo';
 
 // Route-level code splitting: heavy or rarely-first pages load on demand
 // (Reports pulls in recharts, Scan pulls in quagga2).
-const LandingPage = lazy(() => import('./pages/LandingPage'));
+const LandingPage = lazyPage(() => import('./pages/LandingPage'));
+const CalculatorPage = lazyPage(() => import('./pages/CalculatorPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
@@ -32,8 +36,19 @@ const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const SavedPage = lazy(() => import('./pages/SavedPage'));
 const ProductSearchPage = lazy(() => import('./pages/ProductSearchPage'));
-const TermsPage = lazy(() => import('./pages/TermsPage'));
-const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const TermsPage = lazyPage(() => import('./pages/TermsPage'));
+const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage'));
+
+/** Loads the page behind a prerendered URL; other URLs resolve at once. */
+// eslint-disable-next-line react-refresh/only-export-components -- used once by main.jsx
+export function preloadPage(pathname) {
+  let page = null;
+  if (isCalculatorPath(pathname)) page = CalculatorPage;
+  else if (isMarketingPath(pathname) && !localStorage.getItem('accessToken')) page = LandingPage;
+  else if (pathname === '/terms') page = TermsPage;
+  else if (pathname === '/privacy') page = PrivacyPage;
+  return page ? page.preload().catch(() => {}) : Promise.resolve();
+}
 
 const pageSpinner = <div className="page"><div className="spinner" /></div>;
 
@@ -101,6 +116,33 @@ function ProtectedLayout() {
   );
 }
 
+/** A page written in one language: switches the app to it when reached by a link or the back button. */
+function InLanguage({ lang, children }) {
+  const { language, setLanguage } = useTranslation();
+  useEffect(() => {
+    if (language !== lang) setLanguage(lang);
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the URL changes
+  return children;
+}
+
+/** Keeps the tab title right while moving between pages, and opens signed-out pages at the top. */
+function PageTitle() {
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType === 'PUSH' && (isMarketingPath(pathname) || pathname === '/register' || pathname === '/login')) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [pathname, navigationType]);
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  useEffect(() => {
+    const page = PAGES.find((p) => p.path === (pathname.replace(/\/+$/, '') || '/'));
+    document.title = page && !(user && pathname === '/') ? page.title(t) : 'Calorize';
+  }, [pathname, t, user]);
+  return null;
+}
+
 function PublicRoute({ children }) {
   const { user, loading } = useAuth();
 
@@ -153,6 +195,12 @@ function App() {
           <ChunkErrorBoundary>
           <Suspense fallback={pageSpinner}>
           <Routes>
+            {Object.entries(HOME_PATHS).filter(([lang]) => lang !== 'en').map(([lang, path]) => (
+              <Route key={path} path={path} element={<PublicRoute><InLanguage lang={lang}><LandingPage /></InLanguage></PublicRoute>} />
+            ))}
+            {Object.entries(CALCULATOR_PATHS).map(([lang, path]) => (
+              <Route key={path} path={path} element={<InLanguage lang={lang}><CalculatorPage /></InLanguage>} />
+            ))}
             <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
             <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
 
@@ -181,6 +229,7 @@ function App() {
           </Routes>
           </Suspense>
           </ChunkErrorBoundary>
+          <PageTitle />
           <ToastHost />
           <Paywall />
           <DeepLinkListener />

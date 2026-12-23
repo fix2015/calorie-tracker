@@ -5,6 +5,7 @@ import { App as CapApp } from '@capacitor/app';
 import { useTranslation } from '../i18n';
 import { useAuth } from '../services/AuthContext';
 import { APP_STORE_URL } from '../config/company';
+import { isMarketingPath } from '../services/locales';
 
 const LINK_HOST = 'calories.probooking.app';
 // Android is still on the internal test track; set this once it is public on Google Play.
@@ -58,7 +59,7 @@ export function AppDownloadPrompt() {
   const [open, setOpen] = useState(false);
   const url = Capacitor.isNativePlatform() ? null : storeUrl();
   const hiddenHere = HIDDEN_ON.some((p) => location.pathname.startsWith(p))
-    || (!user && location.pathname === '/'); // the landing page links to the app itself
+    || (!user && isMarketingPath(location.pathname)); // those pages link to the app themselves
 
   useEffect(() => {
     if (!url || hiddenHere || recentlyDismissed()) return undefined;

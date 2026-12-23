@@ -672,5 +672,51 @@
     "invalidTitle": "Ten link już nie działa",
     "invalidBody": "Linki działają raz i wygasają po 1 godzinie.",
     "newLink": "Wyślij nowy link"
+  },
+  "unit": {
+    "g": "g",
+    "kg": "kg",
+    "cm": "cm"
+  },
+  "seo": {
+    "homeTitle": "Calorize: licznik kalorii ze zdjęcia posiłku",
+    "homeDescription": "Zrób zdjęcie posiłku i sprawdź kalorie, białko, węglowodany i tłuszcz. Oblicz dzienny cel kalorii i zacznij za darmo.",
+    "calcTitle": "Kalkulator kalorii: dzienne zapotrzebowanie",
+    "calcDescription": "Darmowy kalkulator kalorii. Podaj wiek, wzrost, wagę i aktywność, a poznasz kalorie i makro na redukcję, utrzymanie lub masę."
+  },
+  "calc": {
+    "title": "Kalkulator kalorii",
+    "intro": "Sprawdź, ile kalorii dziennie potrzebujesz, aby schudnąć, utrzymać wagę lub przytyć. Wynik pokazuje też białko, węglowodany i tłuszcz.",
+    "howTitle": "Jak działa obliczenie",
+    "howBase": "Najpierw liczymy podstawową przemianę materii (PPM): kalorie, które ciało zużywa w pełnym spoczynku. Używamy wzoru Mifflina-St Jeora:",
+    "formula": "10 × waga (kg) + 6,25 × wzrost (cm) − 5 × wiek {0}",
+    "howActivity": "Potem mnożymy ją przez aktywność: od 1,2 przy dniu spędzonym głównie na siedząco do 1,9 przy pracy fizycznej i treningach. To kalorie, które utrzymują wagę.",
+    "howGoal": "Na redukcji odejmujemy 500 kcal dziennie, a przy przybieraniu dodajemy 300. Przy odchudzaniu nie ustawiamy celu poniżej 1200 kcal dla kobiet i 1500 dla mężczyzn, chyba że już do utrzymania wagi potrzebujesz mniej.",
+    "tableTitle": "Dzienne kalorie na utrzymanie wagi",
+    "tableBody": "Przykłady dla wieku 35 lat, w kcal. Dla swoich danych użyj kalkulatora powyżej.",
+    "table": {
+      "female": "Kobiety, 165 cm",
+      "male": "Mężczyźni, 178 cm"
+    },
+    "faqTitle": "Częste pytania",
+    "faq": {
+      "deficit": {
+        "q": "Co to jest deficyt kaloryczny?",
+        "a": "To jedzenie mniejszej liczby kalorii, niż zużywa ciało. Różnicę bierze z zapasów, więc waga z czasem spada."
+      },
+      "fast": {
+        "q": "Jak szybko schudnę?",
+        "a": "Deficyt 500 kcal dziennie to na początku około 0,4–0,5 kg tygodniowo. Później tempo zwykle spada, bo lżejsze ciało potrzebuje mniej energii."
+      },
+      "accuracy": {
+        "q": "Jak dokładny jest wynik?",
+        "a": "To punkt wyjścia. Rzeczywiste potrzeby różnią się nawet u osób o tej samej budowie, więc trzymaj się celu dwa-trzy tygodnie, obserwuj wagę i koryguj."
+      },
+      "update": {
+        "q": "Kiedy obliczyć ponownie?",
+        "a": "Po każdej zmianie o 3–5 kg lub gdy zmieni się aktywność. W Calorize cel aktualizuje się po wpisaniu nowej wagi."
+      }
+    },
+    "care": "Kalkulator jest dla zdrowych dorosłych. Jeśli nie masz 18 lat, jesteś w ciąży, karmisz piersią, chorujesz lub miałaś albo miałeś zaburzenia odżywiania, zapytaj lekarza lub dietetyka."
   }
 }

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
-import { translations, loadLanguage, getInitialLanguage, isSupported } from './translations';
+import { translate, loadLanguage, getInitialLanguage, isSupported } from './translations';
 
 // eslint-disable-next-line react-refresh/only-export-components -- constant shared with the provider
 export const LANGUAGES = {
@@ -11,14 +11,10 @@ export const LANGUAGES = {
   pl: { label: 'Polish', nativeName: 'Polski', flag: '🇵🇱' },
 };
 
-function resolve(obj, path) {
-  return path.split('.').reduce((acc, key) => acc?.[key], obj);
-}
-
 const LanguageContext = createContext();
 
-export function LanguageProvider({ children }) {
-  const [language, setLang] = useState(getInitialLanguage);
+export function LanguageProvider({ children, initialLanguage }) {
+  const [language, setLang] = useState(() => initialLanguage || getInitialLanguage());
 
   useEffect(() => { document.documentElement.lang = language; }, [language]);
 
@@ -31,7 +27,7 @@ export function LanguageProvider({ children }) {
   }, []);
 
   const t = useCallback((key, ...args) => {
-    let str = resolve(translations[language], key) ?? resolve(translations.en, key) ?? key;
+    let str = translate(language, key);
     args.forEach((val, i) => {
       str = str.replace(`{${i}}`, val);
     });

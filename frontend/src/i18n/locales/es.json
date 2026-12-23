@@ -672,5 +672,51 @@
     "invalidTitle": "Este enlace ya no funciona",
     "invalidBody": "Los enlaces sirven una vez y caducan en 1 hora.",
     "newLink": "Enviar un enlace nuevo"
+  },
+  "unit": {
+    "g": "g",
+    "kg": "kg",
+    "cm": "cm"
+  },
+  "seo": {
+    "homeTitle": "Calorize: contador de calorías con una foto",
+    "homeDescription": "Haz una foto de tu comida y mira sus calorías, proteínas, carbohidratos y grasas. Calcula tu objetivo diario y empieza gratis.",
+    "calcTitle": "Calculadora de calorías diarias: ¿cuántas necesitas?",
+    "calcDescription": "Calculadora de calorías gratis. Indica edad, altura, peso y actividad para ver tus calorías y macros para perder, mantener o ganar peso."
+  },
+  "calc": {
+    "title": "Calculadora de calorías",
+    "intro": "Descubre cuántas calorías al día necesitas para perder, mantener o ganar peso. El resultado también muestra proteínas, carbohidratos y grasas.",
+    "howTitle": "Cómo funciona el cálculo",
+    "howBase": "Primero se calcula tu metabolismo basal (TMB): las calorías que tu cuerpo gasta en reposo total. Usamos la ecuación de Mifflin-St Jeor:",
+    "formula": "10 × peso (kg) + 6,25 × altura (cm) − 5 × edad {0}",
+    "howActivity": "Después lo multiplicamos por tu actividad: de 1,2 si pasas el día casi siempre sentado a 1,9 si tienes un trabajo físico y además entrenas. Son las calorías que mantienen tu peso.",
+    "howGoal": "Para perder peso restamos 500 kcal al día y para ganar sumamos 300. Para adelgazar no fijamos un objetivo inferior a 1200 kcal para mujeres o 1500 para hombres, salvo que necesites menos solo para mantener tu peso.",
+    "tableTitle": "Calorías diarias para mantener el peso",
+    "tableBody": "Ejemplos a los 35 años, en kcal. Usa la calculadora de arriba para tus datos.",
+    "table": {
+      "female": "Mujeres, 165 cm",
+      "male": "Hombres, 178 cm"
+    },
+    "faqTitle": "Preguntas frecuentes",
+    "faq": {
+      "deficit": {
+        "q": "¿Qué es un déficit calórico?",
+        "a": "Comer menos calorías de las que gasta tu cuerpo. La diferencia sale de sus reservas y el peso baja con el tiempo."
+      },
+      "fast": {
+        "q": "¿A qué ritmo perderé peso?",
+        "a": "Un déficit de 500 kcal al día equivale a unos 0,4 o 0,5 kg por semana al principio. Luego suele ir más despacio, porque un cuerpo más ligero necesita menos energía."
+      },
+      "accuracy": {
+        "q": "¿Qué precisión tiene el resultado?",
+        "a": "Es un punto de partida. Las necesidades reales varían entre personas de la misma talla, así que sigue el objetivo dos o tres semanas, observa tu peso y ajusta."
+      },
+      "update": {
+        "q": "¿Cuándo debo volver a calcular?",
+        "a": "Cada 3 a 5 kg de cambio, o cuando cambie tu actividad. En Calorize el objetivo se actualiza al introducir un peso nuevo."
+      }
+    },
+    "care": "La calculadora es para adultos sanos. Si eres menor de 18 años, estás embarazada o das el pecho, tienes una enfermedad o has tenido un trastorno alimentario, consulta a un médico o dietista."
   }
 }

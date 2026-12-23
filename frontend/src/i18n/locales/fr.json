@@ -672,5 +672,51 @@
     "invalidTitle": "Ce lien ne fonctionne plus",
     "invalidBody": "Les liens fonctionnent une fois et expirent après 1 heure.",
     "newLink": "Envoyer un nouveau lien"
+  },
+  "unit": {
+    "g": "g",
+    "kg": "kg",
+    "cm": "cm"
+  },
+  "seo": {
+    "homeTitle": "Calorize : compteur de calories par photo",
+    "homeDescription": "Prenez votre repas en photo et voyez ses calories, protéines, glucides et lipides. Calculez votre objectif quotidien et commencez gratuitement.",
+    "calcTitle": "Calcul des calories par jour : votre besoin",
+    "calcDescription": "Calculateur gratuit. Indiquez âge, taille, poids et activité pour connaître vos calories et macros pour perdre, maintenir ou prendre du poids."
+  },
+  "calc": {
+    "title": "Calculateur de calories",
+    "intro": "Découvrez combien de calories par jour il vous faut pour perdre, maintenir ou prendre du poids. Le résultat indique aussi protéines, glucides et lipides.",
+    "howTitle": "Comment fonctionne le calcul",
+    "howBase": "On calcule d'abord votre métabolisme de base : les calories que le corps dépense au repos complet. Nous utilisons la formule de Mifflin-St Jeor :",
+    "formula": "10 × poids (kg) + 6,25 × taille (cm) − 5 × âge {0}",
+    "howActivity": "On le multiplie ensuite par votre activité : de 1,2 pour une journée surtout assise à 1,9 pour un travail physique avec du sport. Ce sont les calories qui maintiennent votre poids.",
+    "howGoal": "Pour perdre du poids, on retire 500 kcal par jour ; pour en prendre, on en ajoute 300. Pour la perte de poids, nous ne descendons pas sous 1 200 kcal pour les femmes et 1 500 pour les hommes, sauf si votre maintien est déjà plus bas.",
+    "tableTitle": "Calories par jour pour maintenir son poids",
+    "tableBody": "Exemples à 35 ans, en kcal. Utilisez le calculateur ci-dessus pour vos propres chiffres.",
+    "table": {
+      "female": "Femmes, 165 cm",
+      "male": "Hommes, 178 cm"
+    },
+    "faqTitle": "Questions fréquentes",
+    "faq": {
+      "deficit": {
+        "q": "Qu'est-ce qu'un déficit calorique ?",
+        "a": "C'est manger moins de calories que le corps n'en dépense. Il puise la différence dans ses réserves, et le poids baisse avec le temps."
+      },
+      "fast": {
+        "q": "À quelle vitesse vais-je perdre du poids ?",
+        "a": "Un déficit de 500 kcal par jour représente environ 0,4 à 0,5 kg par semaine au début. Le rythme ralentit souvent ensuite, car un corps plus léger a besoin de moins d'énergie."
+      },
+      "accuracy": {
+        "q": "Le résultat est-il précis ?",
+        "a": "C'est un point de départ. Les besoins réels varient entre personnes de même gabarit : suivez l'objectif deux ou trois semaines, observez votre poids et ajustez."
+      },
+      "update": {
+        "q": "Quand refaire le calcul ?",
+        "a": "Tous les 3 à 5 kg, ou quand votre activité change. Dans Calorize, l'objectif se met à jour quand vous saisissez un nouveau poids."
+      }
+    },
+    "care": "Ce calculateur s'adresse aux adultes en bonne santé. Si vous avez moins de 18 ans, êtes enceinte ou allaitez, avez une maladie ou des antécédents de trouble alimentaire, consultez un médecin ou un diététicien."
   }
 }

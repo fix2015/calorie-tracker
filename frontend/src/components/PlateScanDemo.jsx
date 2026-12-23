@@ -150,7 +150,7 @@ export default function PlateScanDemo() {
         {meal.items.map((it, i) => i < found && (
           <span key={`${meal.key}-${it.key}`} className="plate-label" style={{ left: `${it.at[0]}%`, top: `${it.at[1]}%` }}>
             <strong>{t(`landing.food.${it.key}`)}</strong>
-            <span>{it.grams} g, {it.kcal} {t('common.kcal')}</span>
+            <span>{it.grams} {t('unit.g')}, {it.kcal} {t('common.kcal')}</span>
           </span>
         ))}
       </div>

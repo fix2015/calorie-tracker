@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "build:cap": "node scripts/native-social-config.mjs && CAPACITOR=1 vite build --mode capacitor",
     "cap:sync": "npm run build:cap && npx cap sync",
     "cap:ios": "npm run build:cap && npx cap sync ios && npx cap open ios",
