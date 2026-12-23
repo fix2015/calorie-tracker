@@ -165,21 +165,21 @@
     "failedDelete": "Nie udało się usunąć konta"
   },
   "activityLevel": {
-    "sedentary": "Siedzący",
-    "sedentaryDesc": "Siedzący (mało lub brak ćwiczeń)",
-    "light": "Lekko aktywny",
-    "lightDesc": "Lekko aktywny (1-3 dni/tydzień)",
-    "moderate": "Umiarkowanie aktywny",
-    "moderateDesc": "Umiarkowanie aktywny (3-5 dni/tydzień)",
-    "active": "Bardzo aktywny",
-    "activeDesc": "Bardzo aktywny (6-7 dni/tydzień)",
-    "veryActive": "Ekstremalnie aktywny",
-    "veryActiveDesc": "Ekstremalnie aktywny (praca fizyczna + ćwiczenia)"
+    "sedentary": "Siedzący tryb życia",
+    "sedentaryDesc": "Siedzący tryb życia (mało ćwiczeń lub ich brak)",
+    "light": "Lekka aktywność",
+    "lightDesc": "Lekka aktywność (1-3 dni/tydzień)",
+    "moderate": "Umiarkowana aktywność",
+    "moderateDesc": "Umiarkowana aktywność (3-5 dni/tydzień)",
+    "active": "Duża aktywność",
+    "activeDesc": "Duża aktywność (6-7 dni/tydzień)",
+    "veryActive": "Bardzo duża aktywność",
+    "veryActiveDesc": "Bardzo duża aktywność (praca fizyczna + ćwiczenia)"
   },
   "goalType": {
     "lose": "Schudnąć",
     "maintain": "Utrzymać wagę",
-    "gain": "Przytyć"
+    "gain": "Przybrać na wadze"
   },
   "dashboard": {
     "weeklyWeighIn": "Cotygodniowe ważenie",
@@ -593,9 +593,9 @@
       "blueberries": "Borówki",
       "pizzaSlices": "Pizza, 2 kawałki",
       "olives": "Oliwki",
-      "salad": "Sałata"
+      "salad": "Sałatka"
     },
-    "planTitle": "Ile powinieneś jeść dziennie?",
+    "planTitle": "Ile kalorii dziennie potrzebujesz?",
     "planBody": "Przesuwaj suwaki, a liczba od razu się zmieni.",
     "planResult": "Twój dzienny cel",
     "planWeeks": "Około {0} tyg. do {1} kg",
@@ -686,12 +686,12 @@
   },
   "calc": {
     "title": "Kalkulator kalorii",
-    "intro": "Sprawdź, ile kalorii dziennie potrzebujesz, aby schudnąć, utrzymać wagę lub przytyć. Wynik pokazuje też białko, węglowodany i tłuszcz.",
-    "howTitle": "Jak działa obliczenie",
+    "intro": "Sprawdź, ile kalorii dziennie potrzebujesz, aby schudnąć, utrzymać wagę lub przybrać na wadze. Wynik pokazuje też białko, węglowodany i tłuszcz.",
+    "howTitle": "Jak to obliczamy",
     "howBase": "Najpierw liczymy podstawową przemianę materii (PPM): kalorie, które ciało zużywa w pełnym spoczynku. Używamy wzoru Mifflina-St Jeora:",
     "formula": "10 × waga (kg) + 6,25 × wzrost (cm) − 5 × wiek {0}",
     "howActivity": "Potem mnożymy ją przez aktywność: od 1,2 przy dniu spędzonym głównie na siedząco do 1,9 przy pracy fizycznej i treningach. To kalorie, które utrzymują wagę.",
-    "howGoal": "Na redukcji odejmujemy 500 kcal dziennie, a przy przybieraniu dodajemy 300. Przy odchudzaniu nie ustawiamy celu poniżej 1200 kcal dla kobiet i 1500 dla mężczyzn, chyba że już do utrzymania wagi potrzebujesz mniej.",
+    "howGoal": "Przy odchudzaniu odejmujemy 500 kcal dziennie, a przy zwiększaniu wagi dodajemy 300. Przy odchudzaniu nie ustawiamy celu poniżej 1200 kcal dla kobiet i 1500 dla mężczyzn, chyba że już do utrzymania wagi potrzebujesz mniej.",
     "tableTitle": "Dzienne kalorie na utrzymanie wagi",
     "tableBody": "Przykłady dla wieku 35 lat, w kcal. Dla swoich danych użyj kalkulatora powyżej.",
     "table": {
@@ -702,7 +702,7 @@
     "faq": {
       "deficit": {
         "q": "Co to jest deficyt kaloryczny?",
-        "a": "To jedzenie mniejszej liczby kalorii, niż zużywa ciało. Różnicę bierze z zapasów, więc waga z czasem spada."
+        "a": "Jesz mniej kalorii, niż zużywa ciało. Różnicę pokrywa ono z zapasów, więc waga z czasem spada."
       },
       "fast": {
         "q": "Jak szybko schudnę?",
@@ -717,6 +717,6 @@
         "a": "Po każdej zmianie o 3–5 kg lub gdy zmieni się aktywność. W Calorize cel aktualizuje się po wpisaniu nowej wagi."
       }
     },
-    "care": "Kalkulator jest dla zdrowych dorosłych. Jeśli nie masz 18 lat, jesteś w ciąży, karmisz piersią, chorujesz lub miałaś albo miałeś zaburzenia odżywiania, zapytaj lekarza lub dietetyka."
+    "care": "Kalkulator jest dla zdrowych dorosłych. Jeśli nie masz 18 lat, jesteś w ciąży, karmisz piersią, chorujesz lub masz za sobą zaburzenia odżywiania, zapytaj lekarza lub dietetyka."
   }
 }

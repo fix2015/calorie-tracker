@@ -178,7 +178,7 @@
   },
   "goalType": {
     "lose": "Perder peso",
-    "maintain": "Mantener peso",
+    "maintain": "Mantener el peso",
     "gain": "Ganar peso"
   },
   "dashboard": {
@@ -706,11 +706,11 @@
       },
       "fast": {
         "q": "¿A qué ritmo perderé peso?",
-        "a": "Un déficit de 500 kcal al día equivale a unos 0,4 o 0,5 kg por semana al principio. Luego suele ir más despacio, porque un cuerpo más ligero necesita menos energía."
+        "a": "Un déficit de 500 kcal al día equivale a entre 0,4 y 0,5 kg por semana al principio. Luego suele ir más despacio, porque un cuerpo más ligero necesita menos energía."
       },
       "accuracy": {
         "q": "¿Qué precisión tiene el resultado?",
-        "a": "Es un punto de partida. Las necesidades reales varían entre personas de la misma talla, así que sigue el objetivo dos o tres semanas, observa tu peso y ajusta."
+        "a": "Es un punto de partida. Las necesidades reales varían incluso entre personas de la misma complexión, así que sigue el objetivo dos o tres semanas, observa tu peso y ajusta."
       },
       "update": {
         "q": "¿Cuándo debo volver a calcular?",

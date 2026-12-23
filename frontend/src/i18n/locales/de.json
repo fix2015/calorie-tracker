@@ -165,8 +165,8 @@
     "failedDelete": "Konto konnte nicht gelöscht werden"
   },
   "activityLevel": {
-    "sedentary": "Sitzend",
-    "sedentaryDesc": "Sitzend (wenig oder kein Sport)",
+    "sedentary": "Überwiegend sitzend",
+    "sedentaryDesc": "Überwiegend sitzend (wenig oder kein Sport)",
     "light": "Leicht aktiv",
     "lightDesc": "Leicht aktiv (1–3 Tage/Woche)",
     "moderate": "Mäßig aktiv",
@@ -570,7 +570,7 @@
   },
   "landing": {
     "heroTitle": "Teller fotografieren. Kalorien sehen.",
-    "heroBody": "Mach ein Foto, und Calorize zeigt jedes Lebensmittel mit Gramm, Kalorien und Makros. Passe bei Bedarf die Portion an, und die Mahlzeit ist eingetragen.",
+    "heroBody": "Mach ein Foto, und Calorize zeigt jedes Lebensmittel mit Menge in Gramm, Kalorien und Makros. Passe bei Bedarf die Portion an, und die Mahlzeit ist eingetragen.",
     "ctaPlan": "Meine Kalorien berechnen",
     "ctaNote": "Kostenlos starten, ohne Karte.",
     "demoScanning": "Lebensmittel werden gesucht…",
@@ -710,13 +710,13 @@
       },
       "accuracy": {
         "q": "Wie genau ist das Ergebnis?",
-        "a": "Es ist ein Ausgangspunkt. Der echte Bedarf unterscheidet sich auch bei gleicher Größe. Halte das Ziel zwei bis drei Wochen ein, beobachte dein Gewicht und passe an."
+        "a": "Es ist ein Ausgangspunkt. Der echte Bedarf unterscheidet sich auch bei gleicher Statur. Halte das Ziel zwei bis drei Wochen ein, beobachte dein Gewicht und passe das Ziel bei Bedarf an."
       },
       "update": {
         "q": "Wann sollte ich neu rechnen?",
         "a": "Nach jeweils 3 bis 5 kg Veränderung oder wenn sich deine Aktivität ändert. In Calorize passt sich das Ziel an, wenn du ein neues Gewicht einträgst."
       }
     },
-    "care": "Der Rechner ist für gesunde Erwachsene. Bist du unter 18, schwanger, stillst du, hast du eine Erkrankung oder hattest du eine Essstörung, frage bitte ärztlich oder in einer Ernährungsberatung nach."
+    "care": "Der Rechner ist für gesunde Erwachsene. Wenn du unter 18 oder schwanger bist, stillst, eine Erkrankung hast oder eine Essstörung hattest, wende dich bitte an eine Arztpraxis oder Ernährungsberatung."
   }
 }

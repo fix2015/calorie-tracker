@@ -178,7 +178,7 @@
   },
   "goalType": {
     "lose": "Perdre du poids",
-    "maintain": "Maintenir le poids",
+    "maintain": "Maintenir son poids",
     "gain": "Prendre du poids"
   },
   "dashboard": {
@@ -643,7 +643,7 @@
       },
       "privacy": {
         "q": "Qui peut voir mes repas ?",
-        "a": "Vous seul. Les nouveaux profils sont privés. Pour partager, activez le profil public dans Profil, pour tous ou seulement vos abonnés. Votre poids et votre objectif ne sont jamais affichés."
+        "a": "Vous uniquement. Les nouveaux profils sont privés. Pour partager, activez le profil public dans Profil, pour tous ou seulement vos abonnés. Votre poids et votre objectif ne sont jamais affichés."
       }
     },
     "iphoneApp": "App iPhone",
@@ -681,7 +681,7 @@
   "seo": {
     "homeTitle": "Calorize : compteur de calories par photo",
     "homeDescription": "Prenez votre repas en photo et voyez ses calories, protéines, glucides et lipides. Calculez votre objectif quotidien et commencez gratuitement.",
-    "calcTitle": "Calcul des calories par jour : votre besoin",
+    "calcTitle": "Calcul des calories par jour : vos besoins",
     "calcDescription": "Calculateur gratuit. Indiquez âge, taille, poids et activité pour connaître vos calories et macros pour perdre, maintenir ou prendre du poids."
   },
   "calc": {
